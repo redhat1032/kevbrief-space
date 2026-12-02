@@ -1,0 +1,1880 @@
+{
+  "advisories": [
+    {
+      "components": [
+        "OpenC3 COSMOS"
+      ],
+      "cve": "CVE-2026-42088",
+      "cvss": 9.6,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-250"
+      ],
+      "ids": [
+        "GHSA-2wvh-87g2-89hr",
+        "PYSEC-2026-2245"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "OpenC3 COSMOS: Permissions Bypass Provides User Access to Unassigned Administrative Actions via Script Runner Tool"
+    },
+    {
+      "components": [
+        "OpenC3 COSMOS"
+      ],
+      "cve": "CVE-2026-42085",
+      "cvss": 4.3,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
+      "cwes": [
+        "CWE-23"
+      ],
+      "ids": [
+        "GHSA-4jvx-93h3-f45h",
+        "PYSEC-2026-2243"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "OpenC3 COSMOS allows arbitrary writes to plugins directory via path-traversed config filenames"
+    },
+    {
+      "components": [
+        "OpenC3 COSMOS"
+      ],
+      "cve": "CVE-2026-42086",
+      "cvss": 4.6,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:L/I:L/A:N",
+      "cwes": [
+        "CWE-79"
+      ],
+      "ids": [
+        "GHSA-ffq5-qpvf-xq7x",
+        "PYSEC-2026-105"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "OpenC3 COSMOS is Vulnerable to Self-XSS Through the Command Sender"
+    },
+    {
+      "components": [
+        "OpenC3 COSMOS"
+      ],
+      "cve": "CVE-2026-77602",
+      "cvss": 9.9,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-94"
+      ],
+      "ids": [
+        "GHSA-jjq7-m736-w977"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "OpenC3 COSMOS: Authenticated remote code execution via the user-writable config overlay (table definitions, cmd/tlm definitions, and script suites)"
+    },
+    {
+      "components": [
+        "OpenC3 COSMOS"
+      ],
+      "cve": "CVE-2026-77601",
+      "cvss": 8.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-78"
+      ],
+      "ids": [
+        "GHSA-vp3w-52v9-q57f"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "OpenC3 COSMOS: Authenticated OS command injection via the `pypi_url` setting"
+    },
+    {
+      "components": [
+        "OpenC3 COSMOS"
+      ],
+      "cve": "CVE-2025-68271",
+      "cvss": 10.0,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-95"
+      ],
+      "ids": [
+        "GHSA-w757-4qv9-mghp"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "openc3-api Vulnerable to Unauthenticated Remote Code Execution"
+    },
+    {
+      "components": [
+        "OpenC3 COSMOS"
+      ],
+      "cve": "CVE-2026-42084",
+      "cvss": 8.1,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-620"
+      ],
+      "ids": [
+        "GHSA-wgx6-g857-jjf7",
+        "PYSEC-2026-2242"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "OpenC3 COSMOS: Hijacked session token can be used to reset password for persistence"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-46621",
+      "cvss": 9.1,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-94"
+      ],
+      "ids": [
+        "GHSA-2g95-6x5q-xjwj"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs Vulnerable to Authenticated Remote Code Execution (RCE) via Jython Algorithm Code Injection"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-55511",
+      "cvss": 9.1,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-94"
+      ],
+      "ids": [
+        "GHSA-3g44-3m7x-cgg2"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs vulnerable to authenticated RCE via StreamSQL aggregate-compiler column-name injection in Yamcs `executeSql`"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-44632",
+      "cvss": 9.1,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-94"
+      ],
+      "ids": [
+        "GHSA-524g-x36v-9wm6"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs Vulnerable to Server-Side Code Injection (RCE) via Janino Expression Engine in `JavaExprAlgorithmExecutionFactory`"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-55559",
+      "cvss": 9.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-1336",
+        "CWE-470",
+        "CWE-94"
+      ],
+      "ids": [
+        "GHSA-73mf-m39p-wpm9"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs vulnerable to Remote Code Execution via instance-template argument YAML injection (createInstance)"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-55548",
+      "cvss": 4.3,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+      "cwes": [
+        "CWE-284",
+        "CWE-862"
+      ],
+      "ids": [
+        "GHSA-8xjq-pr36-ccgf"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs: Insecure Direct Object Reference (IDOR) in PacketsApi allows unprivileged users to dump all telemetry packets"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-55566",
+      "cvss": 4.3,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N",
+      "cwes": [
+        "CWE-79"
+      ],
+      "ids": [
+        "GHSA-9272-wg2r-7xmx"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs has DOM XSS in Extension Routing"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-55521",
+      "cvss": 8.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-862"
+      ],
+      "ids": [
+        "GHSA-962x-ccwf-8x6p"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs Core API has Multiple Missing Function Level Access Control vulnerabilities"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-55552",
+      "cvss": 7.5,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "cwes": [
+        "CWE-22"
+      ],
+      "ids": [
+        "GHSA-9jg3-g3wh-w9pj"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs has Unauthenticated Directory Traversal"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-55565",
+      "cvss": 9.9,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-94"
+      ],
+      "ids": [
+        "GHSA-c64q-hj4j-375f"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs vulnerable to authenticated remote code execution via unescaped StreamSQL `LIKE` pattern compiled by Janino (`LikeExpression`)"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-42568",
+      "cvss": 4.3,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+      "cwes": [
+        "CWE-90"
+      ],
+      "ids": [
+        "GHSA-cqh3-jg8p-336j"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs Vulnerable to LDAP Injection in LdapAuthModule"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-55547",
+      "cvss": 4.3,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+      "cwes": [
+        "CWE-285",
+        "CWE-862"
+      ],
+      "ids": [
+        "GHSA-cvw4-55pp-3hfq"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs's Missing Authorization on Role and Privilege Enumeration Endpoints Allows Any Authenticated User to Disclose Full Security Configuration"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-55545",
+      "cvss": 6.5,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+      "cwes": [
+        "CWE-862"
+      ],
+      "ids": [
+        "GHSA-fwww-cp23-7f5g"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs's WebSocket subscription handlers omit the privilege checks their REST siblings enforce"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-44595",
+      "cvss": 4.3,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+      "cwes": [
+        "CWE-862"
+      ],
+      "ids": [
+        "GHSA-p2rj-mrmc-9w29"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs vulnerable to unauthorized user enumeration via IAM API endpoints"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-46562",
+      "cvss": 9.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-470",
+        "CWE-94",
+        "CWE-95"
+      ],
+      "ids": [
+        "GHSA-vmwp-vh32-rj75"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs Vulnerable to Remote Code Execution via Mission Database algorithm override"
+    },
+    {
+      "components": [
+        "Yamcs"
+      ],
+      "cve": "CVE-2026-44596",
+      "cvss": 6.5,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "cwes": [
+        "CWE-307"
+      ],
+      "ids": [
+        "GHSA-w5r6-mcgq-7pq4"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Yamcs has No Rate Limiting on Authentication Endpoint"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-41144",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+      "cwes": [
+        "CWE-190",
+        "CWE-787"
+      ],
+      "ids": [
+        "GHSA-qmvv-rxh4-ccqh"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4 (F Prime) has Integer Overflow in FileUplink"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92150",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-617"
+      ],
+      "ids": [
+        "GHSA-2mh6-f7jj-6c93"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: GenericHub Malformed Buffer Assertion DoS"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92151",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-617"
+      ],
+      "ids": [
+        "GHSA-4rjh-jqvx-r8j5"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: SpacePacketDeframer Small Packet Assertion DoS"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92152",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cwes": [
+        "CWE-129"
+      ],
+      "ids": [
+        "GHSA-vv4x-5pmf-m59g"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: Unvalidated Port Index in GenericHub"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92153",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:L",
+      "cwes": [
+        "CWE-22",
+        "CWE-73"
+      ],
+      "ids": [
+        "GHSA-5rfj-hw2g-vwmv"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: Arbitrary File Write in Svc::FileUplink via attacker-controlled StartPacket.destinationPath"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92154",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:H",
+      "cwes": [
+        "CWE-190"
+      ],
+      "ids": [
+        "GHSA-wx8q-q5gx-f54p"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: File size bounds bypass in Svc::FileUplink via unsigned integer overflow in DATA packet validation"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92155",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-617"
+      ],
+      "ids": [
+        "GHSA-3534-8qg7-6cf5"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: FileUplink Unknown Packet Type Assertion DoS"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92156",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-131",
+        "CWE-617"
+      ],
+      "ids": [
+        "GHSA-6fxx-mgfv-55g7"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: EventManager asserts on legal oversized LogBuffer values delivered over the standard GenericHub event bridge"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92157",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-190",
+        "CWE-617"
+      ],
+      "ids": [
+        "GHSA-hcmw-g425-8h9g"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: FileDownlink SendPartial integer overflow lets legal startOffset/length values reach a reachable assertion"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92158",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-190",
+        "CWE-787"
+      ],
+      "ids": [
+        "GHSA-vfwv-3qv7-jjjq"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: FpySequencer Integer Overflow in Stack Offset/Size Validation Leading to Out-of-Bounds Write"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92159",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "cwes": [
+        "CWE-130",
+        "CWE-805"
+      ],
+      "ids": [
+        "GHSA-grrq-8rmr-xf83"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: TlmPacketizer copies oversized telemetry past configured channel slots and emits corrupted packetized telemetry"
+    },
+    {
+      "components": [
+        "F Prime"
+      ],
+      "cve": "CVE-2026-92160",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-190",
+        "CWE-617"
+      ],
+      "ids": [
+        "GHSA-8r3j-ghrh-55mw"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "F\u00b4: SendPartial Integer Overflow Leading to Assertion DoS"
+    },
+    {
+      "components": [
+        "Redis"
+      ],
+      "cve": "CVE-2025-21605",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-770"
+      ],
+      "ids": [
+        "BIT-keydb-2025-21605",
+        "BIT-redis-2025-21605",
+        "BIT-valkey-2025-21605",
+        "GHSA-r67f-p999-2gff"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "Redis DoS Vulnerability due to unlimited growth of output buffers abused by unauthenticated client"
+    },
+    {
+      "components": [
+        "Redis"
+      ],
+      "cve": "CVE-2025-32023",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-680"
+      ],
+      "ids": [
+        "BIT-keydb-2025-32023",
+        "BIT-redis-2025-32023",
+        "BIT-valkey-2025-32023",
+        "GHSA-rp2m-q4j6-gr43"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "Redis allows out of bounds writes in hyperloglog commands leading to RCE"
+    },
+    {
+      "components": [
+        "Redis"
+      ],
+      "cve": "CVE-2025-46817",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-190"
+      ],
+      "ids": [
+        "BIT-keydb-2025-46817",
+        "BIT-redis-2025-46817",
+        "BIT-valkey-2025-46817",
+        "GHSA-m8fj-85cg-7vhp"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "Lua library commands may lead to integer overflow and potential RCE"
+    },
+    {
+      "components": [
+        "Redis"
+      ],
+      "cve": "CVE-2025-46818",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-94"
+      ],
+      "ids": [
+        "BIT-keydb-2025-46818",
+        "BIT-redis-2025-46818",
+        "BIT-valkey-2025-46818",
+        "GHSA-qrv7-wcrx-q5jp"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "Redis: Authenticated users can execute LUA scripts as a different user"
+    },
+    {
+      "components": [
+        "Redis"
+      ],
+      "cve": "CVE-2025-46819",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:H",
+      "cwes": [
+        "CWE-190"
+      ],
+      "ids": [
+        "BIT-keydb-2025-46819",
+        "BIT-redis-2025-46819",
+        "BIT-valkey-2025-46819",
+        "GHSA-4c68-q8q8-3g4f"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "Redis is vulnerable to DoS via specially crafted LUA scripts"
+    },
+    {
+      "components": [
+        "Redis"
+      ],
+      "cve": "CVE-2025-48367",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-770"
+      ],
+      "ids": [
+        "BIT-keydb-2025-48367",
+        "BIT-redis-2025-48367",
+        "BIT-valkey-2025-48367",
+        "GHSA-4q32-c38c-pwgq"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "Redis DoS Vulnerability due to bad connection error handling"
+    },
+    {
+      "components": [
+        "Redis"
+      ],
+      "cve": "CVE-2025-49844",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-416"
+      ],
+      "ids": [
+        "BIT-keydb-2025-49844",
+        "BIT-redis-2025-49844",
+        "BIT-valkey-2025-49844",
+        "GHSA-4789-qfc9-5f9q"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "Redis Lua Use-After-Free may lead to remote code execution"
+    },
+    {
+      "components": [
+        "Redis"
+      ],
+      "cve": "CVE-2026-81934",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:A/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cwes": [
+        "CWE-416"
+      ],
+      "ids": [],
+      "sources": [
+        "osv"
+      ],
+      "summary": "Redis TLS pending-data list use-after-free"
+    },
+    {
+      "components": [
+        "MinIO"
+      ],
+      "cve": "CVE-2025-62506",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-863"
+      ],
+      "ids": [
+        "GHSA-jjjj-jwhf-8rgr",
+        "GO-2025-4034"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "MinIO vulnerable to privilege escalation via session policy bypass in service accounts and STS"
+    },
+    {
+      "components": [
+        "MinIO"
+      ],
+      "cve": "CVE-2026-97731",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
+      "cwes": [
+        "CWE-347"
+      ],
+      "ids": [],
+      "sources": [
+        "osv"
+      ],
+      "summary": ""
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-71324",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:N",
+      "cwes": [
+        "CWE-444"
+      ],
+      "ids": [
+        "GHSA-3ccp-42pg-hgv6",
+        "GO-2026-6201"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: Cross-user response poisoning via proxied CONNECT on Traefik's shared backend keep-alive pool"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-54761",
+      "cvss": 7.1,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
+      "cwes": [
+        "CWE-284",
+        "CWE-863"
+      ],
+      "ids": [
+        "GHSA-3g6v-2r68-prfc",
+        "GO-2026-5083"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: Kubernetes Gateway crossProviderNamespaces bypass allows HTTPRoute outside the allowlist to expose internal Traefik services"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-54764",
+      "cvss": 5.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:L/A:N",
+      "cwes": [
+        "CWE-345"
+      ],
+      "ids": [
+        "GHSA-3q9r-p662-5j8m",
+        "GO-2026-6202"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: ForwardAuth middleware leaks X-Forwarded-Port spoofing via untrusted X-Forwarded-Proto when trustForwardHeader=false"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-39858",
+      "cvss": 10.0,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-290",
+        "CWE-306"
+      ],
+      "ids": [
+        "GHSA-5m6w-wvh7-57vm",
+        "GO-2026-5149"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: Pre-authentication decision bypass due to forwarded alias spoofing"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-71325",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:L/VI:L/VA:N/SC:L/SI:L/SA:N",
+      "cwes": [
+        "CWE-653",
+        "CWE-863"
+      ],
+      "ids": [
+        "GHSA-62fc-8686-hfmq",
+        "GO-2026-6203"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: `allowCrossNamespace=false` bypass via `@kubernetescrd` TraefikService backendRef"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-35051",
+      "cvss": 10.0,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-345"
+      ],
+      "ids": [
+        "GHSA-6384-m2mw-rf54",
+        "GO-2026-5163"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik's ForwardAuth trustForwardHeader=false allows spoofed X-Forwarded-Prefix to bypass authentication"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-32695",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:N/VI:N/VA:N/SC:H/SI:N/SA:N",
+      "cwes": [
+        "CWE-74"
+      ],
+      "ids": [
+        "GHSA-67jx-r9pv-98rj",
+        "GO-2026-4880"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik has Knative Ingress Rule Injection that Allows Host Restriction Bypass"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-40912",
+      "cvss": 8.2,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N",
+      "cwes": [
+        "CWE-22",
+        "CWE-706"
+      ],
+      "ids": [
+        "GHSA-6jwx-7vp4-9847",
+        "GO-2026-5180"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik has an StripPrefixRegex Middleware Authorization Bypass via Path/RawPath Desync"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2025-32431",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:P",
+      "cwes": [
+        "CWE-22"
+      ],
+      "ids": [
+        "GHSA-6p68-w45g-48j7",
+        "GO-2025-3634"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik has a possible vulnerability with its path matchers"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-41263",
+      "cvss": 3.7,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "cwes": [
+        "CWE-208"
+      ],
+      "ids": [
+        "GHSA-6x2q-h3cr-8j2h",
+        "GO-2026-5195"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: A timing side-channel vulnerability allows for valid username enumeration via BasicAuth middleware"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-88012",
+      "cvss": 5.3,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+      "cwes": [
+        "CWE-770"
+      ],
+      "ids": [
+        "GHSA-7ghq-v6jf-g56c",
+        "GO-2026-6454"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: respondingTimeouts.readTimeout is not applied to HTTP/3, leaving slow-body uploads unbounded"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-88878",
+      "cvss": null,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+      "cwes": [
+        "CWE-770"
+      ],
+      "ids": [
+        "GHSA-7ghq-v6jf-g56c",
+        "GO-2026-6454"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "Traefik: respondingTimeouts.readTimeout is not applied to HTTP/3, leaving slow-body uploads unbounded"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-25949",
+      "cvss": 7.5,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-400",
+        "CWE-770"
+      ],
+      "ids": [
+        "GHSA-89p3-4642-cr2w",
+        "GO-2026-4484"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: TCP readTimeout bypass via STARTTLS on Postgres"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-29777",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:N/VI:N/VA:N/SC:H/SI:N/SA:N",
+      "cwes": [
+        "CWE-74"
+      ],
+      "ids": [
+        "GHSA-8q2w-wr49-whqj",
+        "GO-2026-4679"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: kubernetes gateway rule injection via unescaped backticks in HTTPRoute match values"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-29054",
+      "cvss": 7.5,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "cwes": [
+        "CWE-178"
+      ],
+      "ids": [
+        "GHSA-92mv-8f8w-wq52",
+        "GO-2026-4597"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "traefik CVE-2024-45410 fix bypass: lowercase `Connection` tokens can delete traefik-managed forwarded identity headers (for example, `X-Real-Ip`)"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-44774",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:N/VA:N/SC:L/SI:H/SA:H",
+      "cwes": [
+        "CWE-284"
+      ],
+      "ids": [
+        "GHSA-96qj-4jj5-wcjc",
+        "GO-2026-5277"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: Gateway API TraefikService backend accepts rest@internal, allowing unauthorized exposure of the REST provider despite providers.rest.insecure=false"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-53622",
+      "cvss": 10.0,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-288",
+        "CWE-289"
+      ],
+      "ids": [
+        "GHSA-9cr8-q42q-g8m7",
+        "GO-2026-5287"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: HTTP/3 mTLS bypass via exact SNI TLSOptions lookup for wildcard and mixed-case hosts"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-22045",
+      "cvss": 5.9,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-770"
+      ],
+      "ids": [
+        "GHSA-cwjm-3f7h-9hwq",
+        "GO-2026-4322"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik's ACME TLS-ALPN fast path lacks timeouts and close on handshake stall"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-65600",
+      "cvss": 9.1,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-22"
+      ],
+      "ids": [
+        "GHSA-cxjq-mrr5-89rv",
+        "GO-2026-6208"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: Authentication Bypass via Path Traversal in ReplacePathRegex Middleware"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-88009",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+      "cwes": [
+        "CWE-1286",
+        "CWE-444"
+      ],
+      "ids": [
+        "GHSA-f52w-8j3h-j724",
+        "GO-2026-6465"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: Rootless HTTP/1 request-target routes as \"/\" but is forwarded verbatim, bypassing path-scoped routing, middleware guards and access logging"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-71327",
+      "cvss": 8.2,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-694"
+      ],
+      "ids": [
+        "GHSA-fgjj-px3w-67xx",
+        "GO-2026-6209"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: Gateway API route identity collision allows cross-namespace backend hijacking"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-26998",
+      "cvss": 4.4,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-770"
+      ],
+      "ids": [
+        "GHSA-fw45-f5q2-2p4x",
+        "GO-2026-4593"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik has unbounded io.ReadAll on auth server response body that causes OOM DOS"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-32595",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:L/SI:N/SA:N",
+      "cwes": [
+        "CWE-208"
+      ],
+      "ids": [
+        "GHSA-g3hg-j4jv-cwfr",
+        "GO-2026-4792"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik Affected by BasicAuth Middleware Timing Attack Allows Username Enumeration"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2025-66490",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:L/SI:L/SA:N",
+      "cwes": [
+        "CWE-436"
+      ],
+      "ids": [
+        "GHSA-gm3x-23wp-hc2c",
+        "GO-2025-4206"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Path Normalization Bypass in Traefik Router + Middleware Rules"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-121966",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:N",
+      "cwes": [
+        "CWE-488"
+      ],
+      "ids": [
+        "GHSA-hrpp-p4fc-wwf8"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: ForwardAuth authentication-server connection reuse allows cross-client NTLM/Negotiate impersonation"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-41181",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:L/SI:N/SA:N",
+      "cwes": [
+        "CWE-201"
+      ],
+      "ids": [
+        "GHSA-p6hg-qh38-555r",
+        "GO-2026-5532"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik's errors middleware forwards Authorization and Cookie headers to separate error page service"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2025-54386",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:H/UI:P/VC:H/VI:H/VA:H/SC:L/SI:L/SA:L",
+      "cwes": [
+        "CWE-22",
+        "CWE-30"
+      ],
+      "ids": [
+        "GHSA-q6gg-9f92-r9wg",
+        "GO-2025-3835"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik Client Plugin's Path Traversal Vulnerability Allows Arbitrary File Overwrite and Remote Code Execution"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-88007",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+      "cwes": [
+        "CWE-287",
+        "CWE-863"
+      ],
+      "ids": [
+        "GHSA-qqjf-53cj-pwvv",
+        "GO-2026-6466"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik HTTP/3 Backend NTLM Connection Reuse"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-33433",
+      "cvss": 8.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "cwes": [
+        "CWE-290"
+      ],
+      "ids": [
+        "GHSA-qr99-7898-vr7c",
+        "GO-2026-4893"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik Vulnerable to BasicAuth/DigestAuth Identity Spoofing via Non-Canonical headerField"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-88011",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:N",
+      "cwes": [
+        "CWE-290"
+      ],
+      "ids": [
+        "GHSA-rf44-j88r-hh8c",
+        "GO-2026-6455"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: ForwardAuth identity spoofing via dot-form header alias"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-88879",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:N",
+      "cwes": [
+        "CWE-290"
+      ],
+      "ids": [
+        "GHSA-rf44-j88r-hh8c",
+        "GO-2026-6455"
+      ],
+      "sources": [
+        "osv"
+      ],
+      "summary": "Traefik: ForwardAuth identity spoofing via dot-form header alias"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-88004",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:N",
+      "cwes": [
+        "CWE-436",
+        "CWE-807"
+      ],
+      "ids": [
+        "GHSA-v67p-phpq-fc8x",
+        "GO-2026-6467"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik entrypoint header-name sanitization bypassed via request trailers"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2025-47952",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N/E:P",
+      "cwes": [
+        "CWE-22"
+      ],
+      "ids": [
+        "GHSA-vrch-868g-9jx5",
+        "GO-2025-3719"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik allows path traversal using url encoding"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-32305",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:N",
+      "cwes": [
+        "CWE-287"
+      ],
+      "ids": [
+        "GHSA-wvvq-wgcr-9q48",
+        "GO-2026-4793"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik has a Potential mTLS Bypass via Fragmented TLS ClientHello Causing Pre-SNI Sniff Fallback to Default Non-mTLS TLS Config"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-54763",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:N",
+      "cwes": [
+        "CWE-178",
+        "CWE-290",
+        "CWE-345"
+      ],
+      "ids": [
+        "GHSA-x677-9fxg-v5c5",
+        "GO-2026-6211"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: Incomplete fix for CVE-2026-33433 + CVE-2026-39858 cross-cohort: headerField underscore-variant identity spoofing in BasicAuth / DigestAuth / ForwardAuth"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-48020",
+      "cvss": 10.0,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-22",
+        "CWE-288"
+      ],
+      "ids": [
+        "GHSA-xf64-8mw2-4gr2",
+        "GO-2026-5752"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik has a StripPrefix Route-Level Auth Bypass via Path Normalization"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-41174",
+      "cvss": 6.4,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N",
+      "cwes": [
+        "CWE-653",
+        "CWE-863"
+      ],
+      "ids": [
+        "GHSA-xhjw-95fp-8vgq",
+        "GO-2026-5760"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik Kubernetes CRD allows unauthorized cross-namespace middleware binding"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "CVE-2026-26999",
+      "cvss": 7.5,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-400"
+      ],
+      "ids": [
+        "GHSA-xw98-5q62-jx94",
+        "GO-2026-4594"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: tcp router clears read deadlines before tls forwarding, enabling stalled handshakes (Slowloris DOS)"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "",
+      "cvss": 7.5,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "cwes": [
+        "CWE-1286"
+      ],
+      "ids": [
+        "GHSA-3wqc-mwfx-672p"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik affected by Go oauth2/jws Improper Validation of Syntactic Correctness of Input vulnerability"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:N",
+      "cwes": [
+        "CWE-1395",
+        "CWE-285"
+      ],
+      "ids": [
+        "GHSA-46wh-3698-f2cx",
+        "GO-2026-4897"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: Deny Rule Bypass via Unauthenticated Malicious gRPC Requests in gRPC-Go Dependency (CVE-2026-33186)"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "",
+      "cvss": null,
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:H",
+      "cwes": [
+        "CWE-476"
+      ],
+      "ids": [
+        "GHSA-4hjq-9h5c-252j",
+        "GO-2026-4684"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik: HTTP/2 frames can cause a running server to panic"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "",
+      "cvss": 9.1,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-1395"
+      ],
+      "ids": [
+        "GHSA-5423-jcjm-2gpv",
+        "GO-2025-3627"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik affected by Go HTTP Request Smuggling Vulnerability"
+    },
+    {
+      "components": [
+        "Traefik"
+      ],
+      "cve": "",
+      "cvss": 10.0,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N",
+      "cwes": [
+        "CWE-1395"
+      ],
+      "ids": [
+        "GHSA-gv8r-9rw9-9697",
+        "GO-2026-4530"
+      ],
+      "sources": [
+        "osv",
+        "ghsa"
+      ],
+      "summary": "Traefik affected by TLS ClientAuth Bypass on HTTP/3"
+    }
+  ],
+  "components": [
+    {
+      "advisory_count": 8,
+      "command_path": "true",
+      "cpe": "",
+      "cve_count": 7,
+      "ecosystem": "RubyGems",
+      "errors": [],
+      "internet_facing": "false",
+      "name": "OpenC3 COSMOS",
+      "notes": "Published RubyGems release of the open-source COSMOS command and telemetry server (gem 6.6.0, created 2025-07-08). It sits on the uplink: scripts and the API send commands. internet_facing is false because the v6.6.0 compose puts Traefik in front of it. The v6.6.0 Dockerfiles also pin Redis 7.2-alpine, MinIO RELEASE.2025-06-13T11-33-47Z, Traefik v3.3.5, and Alpine 3.21.3.",
+      "package": "openc3",
+      "queried": [
+        "osv",
+        "ghsa"
+      ],
+      "role": "ground-framework",
+      "status": "matched",
+      "version": "6.6.0"
+    },
+    {
+      "advisory_count": 15,
+      "command_path": "true",
+      "cpe": "",
+      "cve_count": 15,
+      "ecosystem": "Maven",
+      "errors": [],
+      "internet_facing": "false",
+      "name": "Yamcs",
+      "notes": "Published Maven artifact org.yamcs:yamcs-core:5.10.0. Yamcs is an open-source mission-control framework. Command path, not assumed to be on the open internet.",
+      "package": "org.yamcs:yamcs-core",
+      "queried": [
+        "osv",
+        "ghsa"
+      ],
+      "role": "ground-framework",
+      "status": "matched",
+      "version": "5.10.0"
+    },
+    {
+      "advisory_count": 0,
+      "command_path": "true",
+      "cpe": "",
+      "cve_count": 0,
+      "ecosystem": "GIT",
+      "errors": [],
+      "internet_facing": "false",
+      "name": "NASA cFS",
+      "notes": "Core Flight System bundle tag v7.0.1 from github.com/nasa/cFS. Flight software and the ground tools that load and command it are on the command path. Not internet-facing. No package ecosystem besides the git repository is asserted here.",
+      "package": "github.com/nasa/cFS",
+      "queried": [
+        "osv",
+        "ghsa-repo"
+      ],
+      "role": "flight-software",
+      "status": "none",
+      "version": "v7.0.1"
+    },
+    {
+      "advisory_count": 12,
+      "command_path": "true",
+      "cpe": "",
+      "cve_count": 12,
+      "ecosystem": "GIT",
+      "errors": [],
+      "internet_facing": "false",
+      "name": "F Prime",
+      "notes": "Git tag v4.1.1 of nasa/fprime. The flight software and its ground data system are on the command path. Not internet-facing.",
+      "package": "github.com/nasa/fprime",
+      "queried": [
+        "osv",
+        "ghsa-repo"
+      ],
+      "role": "flight-software",
+      "status": "matched",
+      "version": "v4.1.1"
+    },
+    {
+      "advisory_count": 0,
+      "command_path": "false",
+      "cpe": "cpe:2.3:a:gnuradio:gnuradio:3.10.12.0:*:*:*:*:*:*:*",
+      "cve_count": 0,
+      "ecosystem": "GIT",
+      "errors": [],
+      "internet_facing": "false",
+      "name": "GNU Radio",
+      "notes": "Published GNU Radio tag v3.10.12.0. PyPI, Debian, and Ubuntu had no OSV package under the name gnuradio when this sample was written, so the git repository is queried and the NVD CPE is the fallback. Not marked as the command path: this sample does not assert that the radio is the uplink.",
+      "package": "github.com/gnuradio/gnuradio",
+      "queried": [
+        "osv",
+        "ghsa-repo",
+        "nvd"
+      ],
+      "role": "ground-station",
+      "status": "none",
+      "version": "v3.10.12.0"
+    },
+    {
+      "advisory_count": 8,
+      "command_path": "false",
+      "cpe": "",
+      "cve_count": 8,
+      "ecosystem": "GIT",
+      "errors": [],
+      "internet_facing": "false",
+      "name": "Redis",
+      "notes": "OpenC3 COSMOS v6.6.0 pins the image redis:7.2-alpine, which is a floating minor tag. This row uses the published 7.2.7 release on that line so the query has an exact version. It does not claim that every 7.2-alpine image is 7.2.7.",
+      "package": "github.com/redis/redis",
+      "queried": [
+        "osv",
+        "ghsa-repo"
+      ],
+      "role": "datastore",
+      "status": "matched",
+      "version": "7.2.7"
+    },
+    {
+      "advisory_count": 2,
+      "command_path": "false",
+      "cpe": "",
+      "cve_count": 2,
+      "ecosystem": "GIT",
+      "errors": [],
+      "internet_facing": "false",
+      "name": "MinIO",
+      "notes": "Exact image tag from openc3-minio/Dockerfile in OpenC3 COSMOS v6.6.0.",
+      "package": "github.com/minio/minio",
+      "queried": [
+        "osv",
+        "ghsa-repo"
+      ],
+      "role": "object-storage",
+      "status": "matched",
+      "version": "RELEASE.2025-06-13T11-33-47Z"
+    },
+    {
+      "advisory_count": 48,
+      "command_path": "false",
+      "cpe": "",
+      "cve_count": 38,
+      "ecosystem": "Go",
+      "errors": [],
+      "internet_facing": "true",
+      "name": "Traefik",
+      "notes": "Exact image tag from openc3-traefik/Dockerfile in OpenC3 COSMOS v6.6.0. It is the HTTP edge in that compose file, so this sample marks it internet-facing. It forwards requests; it is not the command protocol. The OSV module path for Traefik 3 is github.com/traefik/traefik/v3.",
+      "package": "github.com/traefik/traefik/v3",
+      "queried": [
+        "osv",
+        "ghsa"
+      ],
+      "role": "edge-proxy",
+      "status": "matched",
+      "version": "3.3.5"
+    }
+  ],
+  "note": "Public vulnerability data and the sample inventory only. Not an operator's network, and not a scan."
+}

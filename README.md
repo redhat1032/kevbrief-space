@@ -123,11 +123,20 @@ is public software only:
 
 ```bash
 python -m kevbrief.brief data/sample_inventory.yaml
+make demo
 ```
 
-That command queried OSV, the GitHub Advisory Database, and (for GNU Radio)
-NVD, then the CISA KEV catalog and FIRST EPSS. Nothing here was typed in by
-hand. Advisories move, and EPSS is recomputed, so a later run will differ.
+The first command queries OSV, the GitHub Advisory Database, and (for GNU
+Radio) NVD, then the CISA KEV catalog and FIRST EPSS. Advisories move, and
+EPSS is recomputed, so a later live run will differ.
+
+`make demo` does not use the network. It replays
+[`examples/2026-12-02/`](examples/2026-12-02/), a snapshot fetched at
+2026-12-02T23:35:41Z: KEV catalog 2026.11.30 (1,810 entries, sha256 pinned in
+`inputs/manifest.json`), EPSS scores for the 82 matched CVEs, and the
+version-filtered advisories. The Markdown, HTML, and PDF briefs in that
+folder are the replay of those files. None of the 82 CVEs were in that KEV
+catalog. The top 10 below is that replay, not a hand-built table.
 
 | Component | Result |
 |---|---|
@@ -247,7 +256,9 @@ pip install -r requirements-dev.txt
 pytest -q
 ```
 
-The tests run offline. Feed fixtures cover the news path. Inventory, advisory
+The tests run offline. `tests/test_demo.py` replays the pinned snapshot with
+the network blocked and checks that the committed brief matches. Feed fixtures
+cover the news path. Inventory, advisory
 matching, the version-range check, the NVD fallback, and the SPARTA crosswalk
 have their own tests, including a check that every countermeasure in v0 is
 actually linked to one of its techniques in the cached bundle. GitHub Actions
@@ -264,6 +275,8 @@ runs them on Python 3.11, 3.12, and 3.13.
 | `kevbrief/report.py` | Two-page Markdown brief and print-ready HTML |
 | `kevbrief/sparta.py` | SPARTA extract and the v0 crosswalk |
 | `kevbrief/brief.py` | Assemble the brief and the CLI, including `--report` |
+| `kevbrief/demo.py` | Replay or refresh the pinned sample in `examples/2026-12-02/` |
+| `examples/2026-12-02/` | Dated public snapshot: KEV, EPSS, advisories, and the two-page brief |
 | `kevbrief/enrich.py` | KEV, EPSS, paced NVD lookups, patch-priority ordering |
 | `kevbrief/feeds.py` | News feeds |
 | `kevbrief/display.py` | Formatting and the HTML tables |

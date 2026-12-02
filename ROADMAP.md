@@ -10,10 +10,10 @@ Inventory of ground-segment software, package advisory matching (OSV, GitHub Sec
 
 The two-page patch brief shipped in this week as well (it had been written down as week 3). Markdown plus print-ready HTML: top 10, the reason for each rank, and the SPARTA technique and countermeasure. CLI `--report`, and download buttons in the app. Public data and the sample inventory are labeled on the brief.
 
-## Week 3
+## Week 3 — done
 
-No separate scope. The two-page brief is part of the week 2 release.
+The frozen demo that had been written down as week 4. `examples/2026-12-02/` pins the KEV catalog, EPSS scores, and version-filtered advisories from the 2 December 2026 sample run, plus the two-page brief rebuilt from those files (Markdown, print-ready HTML, and PDF). `make demo` replays that snapshot and does not use the network. The live query is still `python -m kevbrief.brief`.
 
-## Week 4 — not started
+## Week 4
 
-Record the OSV, GitHub Advisory, NVD, KEV, and EPSS responses for the sample inventory so a demo runs with the network off. The live query stays available. The recording is dated, and it is not edited to add CVEs that were not in the responses.
+No further scope was set. The pinned demo is the week 3 release.

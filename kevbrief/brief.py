@@ -191,11 +191,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     return 0
 
 
-def write_report(brief: Dict[str, Any], directory: str, *, inventory_path: str = "") -> List[str]:
+def write_report(brief: Dict[str, Any], directory: str, *, inventory_path: str = "",
+                 generated: str = "") -> List[str]:
     """Write the two-page Markdown brief and the print-ready HTML next to it."""
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=True)
-    generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    generated = generated or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     try:
         sample = Path(inventory_path).resolve() == SAMPLE_PATH.resolve()
     except OSError:
