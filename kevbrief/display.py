@@ -206,3 +206,81 @@ def patch_table(rows: List[Dict[str, Any]], today: date) -> str:
             f'<td class="kb-c-vp">{vp_cell}</td><td class="kb-c-src">{esc(r.get("mentioned_by", ""))}</td></tr>'
         )
     return f'<div class="kb-table-wrap"><table class="kb-table">{head}<tbody>{"".join(body)}</tbody></table></div>'
+
+
+def _id_links(items: Iterable[Dict[str, Any]]) -> str:
+    links = []
+    for item in items:
+        url = item.get("url") or ""
+        label = item.get("id") or ""
+        title = item.get("name") or ""
+        if url:
+            links.append(
+                f'<a class="kb-id" href="{esc(url)}" title="{esc(title)}" target="_blank" rel="noopener noreferrer">{esc(label)}</a>'
+            )
+        else:
+            links.append(f'<span class="kb-id" title="{esc(title)}">{esc(label)}</span>')
+    return " ".join(links) if links else f'<span class="kb-muted">{DASH}</span>'
+
+
+def component_table(components: List[Dict[str, Any]]) -> str:
+    """Inventory rows: what was queried, and whether any advisory matched."""
+    head = (
+        "<thead><tr><th>Component</th><th>Version</th><th>Role</th><th>Status</th>"
+        "<th class=\"kb-num\">CVEs</th><th>Queried</th></tr></thead>"
+    )
+    body = []
+    for component in components:
+        err = "; ".join(component.get("errors") or [])
+        status = component.get("status") or ""
+        status_cell = f'<span title="{esc(err)}">{esc(status)}</span>' if err else esc(status)
+        body.append(
+            "<tr>"
+            f'<td class="kb-c-vp">{esc(component.get("name", ""))}</td>'
+            f'<td class="kb-cve">{esc(component.get("version", ""))}</td>'
+            f'<td>{esc(component.get("role") or DASH)}</td>'
+            f"<td>{status_cell}</td>"
+            f'<td class="kb-num">{esc(component.get("cve_count", 0))}</td>'
+            f'<td class="kb-c-src">{esc(", ".join(component.get("queried") or []) or DASH)}</td>'
+            "</tr>"
+        )
+    return f'<div class="kb-table-wrap"><table class="kb-table">{head}<tbody>{"".join(body)}</tbody></table></div>'
+
+
+def space_patch_table(rows: List[Dict[str, Any]], today: date) -> str:
+    del today  # KEV due dates stay on the news table; inventory rows link out to NVD instead.
+    """Patch table for inventory CVEs, with the v0 SPARTA crosswalk on each row."""
+    head = (
+        "<thead><tr>"
+        '<th class="kb-c-rank">#</th><th>CVE</th><th>In inventory</th><th>KEV</th>'
+        '<th class="kb-num">EPSS</th><th>CWE</th><th>SPARTA</th><th>Countermeasures</th>'
+        "</tr></thead>"
+    )
+    body = []
+    for n, r in enumerate(rows, 1):
+        url = r.get("nvd_url") or f"https://nvd.nist.gov/vuln/detail/{r['cve']}"
+        cve_cell = f'<a class="kb-cve" href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(r["cve"])}</a>'
+        kev_cell = '<span class="kb-chip kb-chip-kev">KEV</span>' if r.get("in_kev") else f'<span class="kb-muted">{DASH}</span>'
+        epss = r.get("epss")
+        width = 0 if epss is None else max(2, min(100, round(float(epss) * 100)))
+        epss_cell = (f'<span class="kb-epss kb-band-{epss_band(epss)}">{esc(fmt_epss(epss))}</span>'
+                     + (f'<span class="kb-bar"><span style="width:{width}%"></span></span>' if epss is not None else ""))
+        cwes = ", ".join(r.get("cwes") or [])
+        cwe_cell = esc(cwes) if cwes else f'<span class="kb-muted">{DASH}</span>'
+        sparta = r.get("sparta") or {}
+        tech_cell = _id_links(sparta.get("techniques") or [])
+        cm_cell = _id_links(sparta.get("countermeasures") or [])
+        title = r.get("summary") or ""
+        classes = ["kb-row"]
+        if r.get("in_kev"):
+            classes.append("kb-row-kev")
+        if r.get("ransomware_use") == "Known":
+            classes.append("kb-row-ransom")
+        body.append(
+            f'<tr class="{" ".join(classes)}">'
+            f'<td class="kb-c-rank">{n}</td><td>{cve_cell}</td>'
+            f'<td class="kb-c-vp" title="{esc(title)}">{esc(r.get("mentioned_by") or "")}</td>'
+            f"<td>{kev_cell}</td><td class=\"kb-num kb-c-epss\">{epss_cell}</td>"
+            f"<td>{cwe_cell}</td><td>{tech_cell}</td><td>{cm_cell}</td></tr>"
+        )
+    return f'<div class="kb-table-wrap"><table class="kb-table">{head}<tbody>{"".join(body)}</tbody></table></div>'
