@@ -1,15 +1,19 @@
 # Roadmap
 
-Week 1, this branch, is the inventory, the advisory match, and a v0 CWE-to-SPARTA crosswalk. The weeks below are the rest of the first month. None of them are started.
+## Week 1 — done
 
-## Week 2 — Internet-facing and command-path flags
+Inventory of ground-segment software, package advisory matching (OSV, GitHub Security Advisories, NVD CPE fallback), KEV and EPSS, and the v0 CWE-to-SPARTA crosswalk.
 
-Add two fields to the inventory: whether the component is reachable off the mission network, and whether it sits on the command path (it can cause a command to be sent, or it can drop one). The ranker uses the flags. A CVE in KEV on the command path sorts above the same class of CVE on a bench-only tool. The flags are declared by the operator in the inventory file. The tool does not discover them.
+## Week 2 — done
 
-## Week 3 — Two-page ground-segment patch brief
+`internet_facing` and `command_path` on each inventory row. The operator sets them; the tool does not discover them. CISA KEV still sorts first. After that, the score is EPSS plus an exposure boost, and a severity boost only when the CVE is on an internet-facing or command-path component. A critical unauthenticated remote code execution on the command path therefore sorts above a high-EPSS CVE on an internal component. Each row carries the sentence that shows the arithmetic.
 
-Turn the ranked table into a two-page brief a small team can read: what to patch, the version to move to when the advisory names one, why it matters for positive control of the vehicle, the SPARTA countermeasures for the weakness class, and the SPD-5 principle that brief is speaking to. Still public data only. Still no claim that the crosswalk is Aerospace's.
+The two-page patch brief shipped in this week as well (it had been written down as week 3). Markdown plus print-ready HTML: top 10, the reason for each rank, and the SPARTA technique and countermeasure. CLI `--report`, and download buttons in the app. Public data and the sample inventory are labeled on the brief.
 
-## Week 4 — Demo on a frozen set of public CVEs
+## Week 3
 
-Record the OSV, GitHub Advisory, NVD, KEV, and EPSS responses for the sample inventory so the walkthrough runs with the network off. The live query stays available. The recording is the demo, dated, and it is not edited to add CVEs that were not in the responses.
+No separate scope. The two-page brief is part of the week 2 release.
+
+## Week 4 — not started
+
+Record the OSV, GitHub Advisory, NVD, KEV, and EPSS responses for the sample inventory so a demo runs with the network off. The live query stays available. The recording is dated, and it is not edited to add CVEs that were not in the responses.

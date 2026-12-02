@@ -38,7 +38,7 @@ def test_package_or_cpe_is_required_and_columns_are_known():
     missing, errors = parse_inventory("components:\n  - {name: cFS, version: '7.0.1'}\n", "yaml")
     assert missing == [] and "package" in errors[0]
     unknown, errors = parse_inventory(
-        "components:\n  - {name: cFS, version: '7.0.1', ecosystem: GIT, package: github.com/nasa/cFS, internet_facing: true}\n",
+        "components:\n  - {name: cFS, version: '7.0.1', ecosystem: GIT, package: github.com/nasa/cFS, orbit: leo}\n",
         "yaml")
     assert unknown == [] and "unknown columns" in errors[0]
 
@@ -50,6 +50,34 @@ def test_git_package_and_cpe_shape():
     bad_cpe, errors = parse_inventory(
         "components:\n  - {name: Radio, version: '1', cpe: cpe:2.3:a:gnuradio:gnuradio}\n", "yaml")
     assert bad_cpe == [] and "CPE 2.3" in errors[0]
+
+
+def test_exposure_flags_default_false_and_reject_garbage():
+    text = """
+components:
+  - name: OpenC3 COSMOS
+    version: "6.6.0"
+    ecosystem: RubyGems
+    package: openc3
+    command_path: true
+    internet_facing: false
+  - name: Traefik
+    version: "3.3.5"
+    ecosystem: Go
+    package: github.com/traefik/traefik/v3
+    internet_facing: yes
+"""
+    components, errors = parse_inventory(text, "yaml")
+    assert errors == []
+    by_name = {c["name"]: c for c in components}
+    assert by_name["OpenC3 COSMOS"]["command_path"] == "true"
+    assert by_name["OpenC3 COSMOS"]["internet_facing"] == "false"
+    assert by_name["Traefik"]["internet_facing"] == "true"
+    assert by_name["Traefik"]["command_path"] == "false"
+    bad, errors = parse_inventory(
+        "components:\n  - {name: Redis, version: '7.2.7', ecosystem: GIT, package: github.com/redis/redis, command_path: maybe}\n",
+        "yaml")
+    assert bad == [] and "true or false" in errors[0]
 
 
 def test_a_broken_document_is_an_error_the_page_can_show():
@@ -72,3 +100,12 @@ def test_sample_inventory_covers_the_ground_segment_and_matches_its_csv():
         assert required in names
     roles = {c["role"] for c in yaml_components}
     assert {"ground-framework", "flight-software", "ground-station"} <= roles
+    by_name = {c["name"]: c for c in yaml_components}
+    for command_path in ("OpenC3 COSMOS", "Yamcs", "NASA cFS", "F Prime"):
+        assert by_name[command_path]["command_path"] == "true"
+        assert by_name[command_path]["internet_facing"] == "false"
+    assert by_name["Traefik"]["internet_facing"] == "true"
+    assert by_name["Traefik"]["command_path"] == "false"
+    for internal in ("Redis", "MinIO", "GNU Radio"):
+        assert by_name[internal]["command_path"] == "false"
+        assert by_name[internal]["internet_facing"] == "false"

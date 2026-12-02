@@ -148,6 +148,8 @@ def _match_one(component, osv, ghsa, ghsa_repo, nvd, nvd_pages) -> Tuple[List[Di
         "package": package,
         "cpe": cpe,
         "role": component.get("role", ""),
+        "internet_facing": component.get("internet_facing", "false"),
+        "command_path": component.get("command_path", "false"),
         "notes": component.get("notes", ""),
         "status": status,
         "queried": queried,
@@ -213,6 +215,7 @@ def _blank_advisory(row: Dict[str, Any]) -> Dict[str, Any]:
         "sources": [],
         "components": [],
         "cvss": None,
+        "cvss_vector": "",
     }
 
 
@@ -231,6 +234,8 @@ def _merge_into(current: Dict[str, Any], row: Dict[str, Any]) -> None:
             current["components"].append(value)
     if current.get("cvss") is None and row.get("cvss") is not None:
         current["cvss"] = row["cvss"]
+    if not current.get("cvss_vector") and row.get("cvss_vector"):
+        current["cvss_vector"] = row["cvss_vector"]
     if not current["summary"] and row.get("summary"):
         current["summary"] = row["summary"]
 
@@ -263,6 +268,7 @@ def _from_osv(payload: Dict[str, Any], ecosystem: str, package: str, version: st
             cwes=_osv_cwes(vuln),
             source="osv",
             component=component,
+            cvss_vector=_osv_vector(vuln),
         ))
     return rows
 
@@ -441,6 +447,7 @@ def _from_ghsa(advisories: Sequence[Dict[str, Any]], package: str, version: str,
             source="ghsa",
             component=component,
             cvss=_ghsa_cvss(advisory),
+            cvss_vector=_ghsa_vector(advisory),
         ))
     return rows
 
@@ -566,6 +573,7 @@ def _from_nvd(nvd: NvdQuery, cpe: str, component: str, pages: int) -> List[Dict[
                 source="nvd",
                 component=component,
                 cvss=cvss,
+                cvss_vector=_nvd_vector(cve),
             ))
         total = int(payload.get("totalResults") or 0)
         start += len(vulns)
@@ -585,8 +593,33 @@ def _nvd_cwes(cve: Dict[str, Any]) -> List[str]:
 # ─────────────────────────────────────────────
 #   Shared row shape and versions
 # ─────────────────────────────────────────────
+def _osv_vector(vuln: Dict[str, Any]) -> str:
+    for item in vuln.get("severity") or []:
+        score = str(item.get("score") or "")
+        if score.startswith("CVSS:"):
+            return score
+    return ""
+
+
+def _ghsa_vector(advisory: Dict[str, Any]) -> str:
+    cvss = advisory.get("cvss")
+    if isinstance(cvss, dict):
+        return str(cvss.get("vector_string") or "")
+    return ""
+
+
+def _nvd_vector(cve: Dict[str, Any]) -> str:
+    metrics = cve.get("metrics") or {}
+    for key in ("cvssMetricV40", "cvssMetricV31", "cvssMetricV30", "cvssMetricV2"):
+        block = metrics.get(key) or []
+        if block:
+            return str((block[0].get("cvssData") or {}).get("vectorString") or "")
+    return ""
+
+
 def _rows_for_vuln(*, vuln_id: str, aliases: Sequence[str], summary: str, cwes: Sequence[str],
-                   source: str, component: str, cvss: Optional[float] = None) -> List[Dict[str, Any]]:
+                   source: str, component: str, cvss: Optional[float] = None,
+                   cvss_vector: str = "") -> List[Dict[str, Any]]:
     """One row per real CVE id. If there is none, one row keyed by the advisory id."""
     cve_ids = []
     ids = []
@@ -619,6 +652,7 @@ def _rows_for_vuln(*, vuln_id: str, aliases: Sequence[str], summary: str, cwes: 
             "sources": [source],
             "components": [component],
             "cvss": cvss,
+            "cvss_vector": cvss_vector,
         }]
     rows = []
     for cve in cve_ids:
@@ -630,6 +664,7 @@ def _rows_for_vuln(*, vuln_id: str, aliases: Sequence[str], summary: str, cwes: 
             "sources": [source],
             "components": [component],
             "cvss": cvss,
+            "cvss_vector": cvss_vector,
         })
     return rows
 

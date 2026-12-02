@@ -1,8 +1,9 @@
 """Build a ground-segment patch brief from an inventory match.
 
-Ranking is the existing KEV-then-EPSS-then-CVSS order. SPARTA techniques are
-attached from the v0 CWE crosswalk. Advisories with no CVE id are listed
-separately and are not given a placeholder CVE.
+CISA KEV still sorts first. After that, rank.score_row applies the exposure
+flags declared on the inventory. SPARTA techniques come from the v0 CWE
+crosswalk. Advisories with no CVE id are listed separately and are not given
+a placeholder CVE.
 
 Nothing in this module imports Streamlit.
 """
@@ -12,12 +13,16 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
 from . import enrich
 from .advisories import match_inventory
 from .display import DASH, fmt_cvss, fmt_epss
 from .inventory import SAMPLE_PATH, load_inventory
+from .rank import apply_rank
+from .report import render_report_html, render_report_markdown
 from .sparta import apply_mapping, load_catalog, load_mapping
 
 
@@ -54,6 +59,7 @@ def build_brief(
         advisory = by_cve.get(row["cve"]) or {}
         if row.get("cvss") is None and advisory.get("cvss") is not None:
             row["cvss"] = advisory["cvss"]
+        row["cvss_vector"] = advisory.get("cvss_vector") or ""
         row["components"] = list(advisory.get("components") or [])
         row["advisory_ids"] = list(advisory.get("ids") or [])
         row["cwes"] = list(advisory.get("cwes") or [])
@@ -62,6 +68,7 @@ def build_brief(
         row["sparta"] = apply_mapping(row["cwes"], mapping, catalog)
         # The patch table's "mentioned by" column is the inventory, not a news feed.
         row["mentioned_by"] = ", ".join(row["components"])
+    rows = apply_rank(rows, match.get("components") or [])
     return {
         "rows": rows,
         "without_cve": without_cve,
@@ -108,9 +115,10 @@ def render_text(brief: Dict[str, Any], *, kev_error: str = "", epss_error: str =
         lines.append(
             f"{index:>3}. {row['cve']}  KEV={'yes' if row.get('in_kev') else 'no'}  "
             f"EPSS={fmt_epss(row.get('epss'))}  CVSS={fmt_cvss(row.get('cvss'))}  "
-            f"CWE={cwes}"
+            f"score={row.get('score', 0):.1f}  CWE={cwes}"
         )
         lines.append(f"     inventory: {row.get('mentioned_by') or DASH}")
+        lines.append(f"     why: {row.get('rank_reason') or DASH}")
         lines.append(f"     sources: {', '.join(row.get('match_sources') or []) or DASH}  "
                      f"advisories: {', '.join(row.get('advisory_ids') or []) or DASH}")
         lines.append(f"     SPARTA {sparta.get('version', 'v0')}: {techniques}")
@@ -125,7 +133,8 @@ def render_text(brief: Dict[str, Any], *, kev_error: str = "", epss_error: str =
                 f"{', '.join(advisory.get('components') or [])}  "
                 f"{advisory.get('summary') or ''}".rstrip()
             )
-    lines += ["", "Matched CVEs are ranked with CISA KEV, then FIRST EPSS, then CVSS.",
+    lines += ["", "CISA KEV sorts first. After that the score is EPSS plus exposure flags "
+              "plus a severity boost on internet-facing or command-path components.",
               "The SPARTA column is the v0 crosswalk, not an Aerospace Corporation mapping."]
     return "\n".join(lines) + "\n"
 
@@ -162,12 +171,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--no-kev", action="store_true", help="skip the CISA KEV catalog")
     parser.add_argument("--no-epss", action="store_true", help="skip FIRST EPSS")
     parser.add_argument("--json", action="store_true", help="print the brief as JSON")
+    parser.add_argument("--report", metavar="DIR",
+                        help="write the two-page patch brief as Markdown and print-ready HTML into DIR")
     args = parser.parse_args(list(argv) if argv is not None else None)
     try:
         brief = run(args.inventory, with_kev=not args.no_kev, with_epss=not args.no_epss)
     except Exception as exc:
         print(f"error: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
+    if args.report:
+        written = write_report(brief, args.report, inventory_path=args.inventory)
+        print("\n".join(written), file=sys.stderr)
     if args.json:
         print(json.dumps(brief, indent=2, default=str))
     else:
@@ -175,6 +189,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                           epss_error=brief.get("epss_error") or "",
                           parse_errors=brief.get("parse_errors") or []), end="")
     return 0
+
+
+def write_report(brief: Dict[str, Any], directory: str, *, inventory_path: str = "") -> List[str]:
+    """Write the two-page Markdown brief and the print-ready HTML next to it."""
+    out = Path(directory)
+    out.mkdir(parents=True, exist_ok=True)
+    generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    try:
+        sample = Path(inventory_path).resolve() == SAMPLE_PATH.resolve()
+    except OSError:
+        sample = False
+    if sample:
+        label = "the public sample inventory shipped with kevbrief-space (not an operator's network)"
+    elif inventory_path:
+        label = inventory_path
+    else:
+        label = "the loaded inventory"
+    markdown = render_report_markdown(brief, generated=generated, inventory_label=label)
+    html = render_report_html(brief, generated=generated, inventory_label=label)
+    md_path = out / "kevbrief-space-patch-brief.md"
+    html_path = out / "kevbrief-space-patch-brief.html"
+    md_path.write_text(markdown, encoding="utf-8")
+    html_path.write_text(html, encoding="utf-8")
+    return [str(md_path), str(html_path)]
 
 
 if __name__ == "__main__":

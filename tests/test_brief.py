@@ -50,3 +50,64 @@ def test_advisory_cvss_breaks_epss_ties_and_nvd_still_wins():
     brief = build_brief(match, {}, tied, nvd=nvd, mapping=mapping, catalog=catalog)
     assert [row["cve"] for row in brief["rows"]] == ["CVE-2099-0001", "CVE-2099-0002"]
     assert brief["rows"][0]["cvss"] == 9.9
+
+
+def test_kev_still_beats_a_command_path_unauthenticated_rce():
+    mapping, catalog = load_mapping(), load_catalog()
+    match = _exposure_match()
+    # The internal bug is in KEV. The command-path RCE is not.
+    kev = {"CVE-2099-0002": {"date_added": "2026-10-01", "due_date": "2026-10-22", "vendor": "Redis",
+                             "product": "Redis", "name": "internal", "ransomware": "Unknown",
+                             "required_action": "Apply updates"}}
+    epss = {"CVE-2099-0001": {"epss": 0.006, "percentile": 0.4},
+            "CVE-2099-0002": {"epss": 0.01, "percentile": 0.5}}
+    brief = build_brief(match, kev, epss, mapping=mapping, catalog=catalog)
+    assert [row["cve"] for row in brief["rows"]] == ["CVE-2099-0002", "CVE-2099-0001"]
+    assert "In CISA KEV" in brief["rows"][0]["rank_reason"]
+
+
+def test_command_path_critical_unauth_rce_beats_high_epss_on_an_internal_component():
+    """The week-1 sample put COSMOS CVE-2025-68271 at rank 28 because EPSS was 0.6%."""
+    mapping, catalog = load_mapping(), load_catalog()
+    match = _exposure_match()
+    epss = {"CVE-2099-0001": {"epss": 0.006, "percentile": 0.4},
+            "CVE-2099-0002": {"epss": 0.832, "percentile": 0.99}}
+    brief = build_brief(match, {}, epss, mapping=mapping, catalog=catalog)
+    assert [row["cve"] for row in brief["rows"]] == ["CVE-2099-0001", "CVE-2099-0002"]
+    top = brief["rows"][0]
+    assert top["command_path"] is True and top["score"] > brief["rows"][1]["score"]
+    assert "On the command path (+40)" in top["rank_reason"]
+    assert "Unauthenticated (+20)" in top["rank_reason"]
+    assert "Remote code execution (+15)" in top["rank_reason"]
+    assert "CVSS 10.0 is critical (+25)" in top["rank_reason"]
+    assert "No exposure flag" in brief["rows"][1]["rank_reason"]
+
+
+def test_authenticated_is_not_unauthenticated_and_the_word_does_not_leak():
+    from kevbrief.rank import score_row
+    row = {"epss": 0.01, "cvss": 9.8, "cwes": ["CWE-94"],
+           "summary": "Authenticated remote code execution via the admin API", "in_kev": False}
+    result = score_row(row, {"command_path": True, "internet_facing": False})
+    assert "Unauthenticated" not in result["reason"]
+    assert "Remote code execution (+15)" in result["reason"]
+    # Privileges required none still counts, even when the summary says authenticated.
+    row["cvss_vector"] = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    result = score_row(row, {"command_path": True, "internet_facing": False})
+    assert "CVSS privileges required none" in result["reason"]
+
+
+def _exposure_match():
+    return {
+        "components": [
+            {"name": "OpenC3 COSMOS", "command_path": "true", "internet_facing": "false"},
+            {"name": "Redis", "command_path": "false", "internet_facing": "false"},
+        ],
+        "advisories": [
+            {"cve": "CVE-2099-0001", "ids": ["GHSA-cmd"], "cvss": 10.0, "cvss_vector": "",
+             "summary": "Unauthenticated remote code execution in the command API",
+             "cwes": ["CWE-95"], "sources": ["ghsa"], "components": ["OpenC3 COSMOS"]},
+            {"cve": "CVE-2099-0002", "ids": ["GHSA-int"], "cvss": None, "cvss_vector": "",
+             "summary": "Lua use-after-free may lead to remote code execution",
+             "cwes": ["CWE-416"], "sources": ["osv"], "components": ["Redis"]},
+        ],
+    }

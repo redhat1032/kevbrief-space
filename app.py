@@ -16,6 +16,7 @@ import pandas as pd
 import streamlit as st
 
 from kevbrief import __version__, advisories, brief, display, enrich, feeds
+from kevbrief.report import render_report_html, render_report_markdown
 from kevbrief.display import esc
 from kevbrief.inventory import SAMPLE_PATH, read_inventory
 
@@ -393,7 +394,7 @@ else:
     html_block(display.space_patch_table(space_rows, today))
     html_block(
         '<div class="kb-legend">'
-        '<span>Ranked by CISA KEV, then EPSS, then CVSS</span>'
+        '<span>KEV first, then EPSS plus command-path and internet-facing boosts</span>'
         '<span>SPARTA ids are the v0 CWE crosswalk, not an Aerospace mapping</span>'
         '<span>CVE ids link to NVD · technique ids link to SPARTA</span></div>'
     )
@@ -427,20 +428,29 @@ for row in space_rows:
         "match_sources": ", ".join(row.get("match_sources") or []),
         "advisory_ids": ", ".join(row.get("advisory_ids") or []),
         "summary": row.get("summary", ""),
+        "score": row.get("score"),
+        "command_path": row.get("command_path"),
+        "internet_facing": row.get("internet_facing"),
+        "why": row.get("rank_reason", ""),
     })
 space_df = pd.DataFrame(space_export)
+report_label = ("the public sample inventory shipped with kevbrief-space (not an operator's network)"
+                if inventory_upload is None else inventory_label)
+report_generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+report_md = render_report_markdown(space, generated=report_generated, inventory_label=report_label)
+report_html = render_report_html(space, generated=report_generated, inventory_label=report_label)
 if space_rows or space["components"]:
-    d1, d2, _ = st.columns([1, 1, 4])
+    d1, d2, d3, _ = st.columns([1, 1, 1, 3])
     with d1:
         st.download_button("Inventory patch CSV",
                            space_df.to_csv(index=False).encode("utf-8") if not space_df.empty else b"",
                            file_name="kevbrief_space_patch_priority.csv", mime="text/csv", disabled=space_df.empty)
     with d2:
-        st.download_button("Inventory brief .md",
-                           "# kevbrief-space\n\n" + brief.render_text(
-                               space, kev_error=kev_err or "", epss_error=epss_err or "",
-                               parse_errors=inventory_match.get("parse_errors") or []),
-                           file_name="kevbrief_space_brief.md", mime="text/markdown")
+        st.download_button("Two-page brief .md", report_md,
+                           file_name="kevbrief-space-patch-brief.md", mime="text/markdown")
+    with d3:
+        st.download_button("Two-page brief .html", report_html,
+                           file_name="kevbrief-space-patch-brief.html", mime="text/html")
 
 
 # ─────────────────────────────────────────────
