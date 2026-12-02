@@ -1,0 +1,178 @@
+# kevbrief-space CWE → SPARTA crosswalk, v0.
+# Hand-curated. Not published by The Aerospace Corporation, CISA, or FIRST.
+# Technique and countermeasure ids were checked against data/sparta/catalog.json,
+# a slim extract of SPARTA STIX (https://sparta.aerospace.org/download/STIX?f=latest),
+# SPARTA v4.0.1. A countermeasure is listed only when that bundle relates it to
+# at least one technique in the same group. CWEs that are not listed are left
+# unmapped on purpose; v0 does not walk up the CWE parent tree.
+#
+# spd5 cites Space Policy Directive-5 (4 September 2020), section 4. The citation
+# is a kevbrief-space reading of which principle the class most directly bears on,
+# not an official SPD-5-to-SPARTA crosswalk.
+#
+# The CWE list covers the classes returned for the public sample inventory,
+# including CWE-30 and CWE-770 which showed up on that run, plus four classes
+# a ground segment hits constantly and v0 should not pretend to ignore:
+# CWE-1104 (unmaintained third-party component), CWE-798 (hard-coded
+# credentials), CWE-319 (cleartext), and CWE-287 (authentication).
+version: v0
+status: hand-curated
+groups:
+  - id: memory-safety
+    cwes:
+      - {id: CWE-787, name: Out-of-bounds Write}
+      - {id: CWE-416, name: Use After Free}
+      - {id: CWE-190, name: Integer Overflow or Wraparound}
+      - {id: CWE-680, name: Integer Overflow to Buffer Overflow}
+      - {id: CWE-805, name: Buffer Access with Incorrect Length Value}
+      - {id: CWE-130, name: Improper Handling of Length Parameter Inconsistency}
+      - {id: CWE-131, name: Incorrect Calculation of Buffer Size}
+      - {id: CWE-129, name: Improper Validation of Array Index}
+    techniques: [EX-0009, EX-0009.03]
+    countermeasures: [CM0010, CM0011, CM0016]
+    spd5: "4(b)(iv)"
+    rationale: >
+      Memory-safety defects in COTS and open-source flight or ground software
+      are the case SPARTA already names as EX-0009.03 Known Vulnerability
+      (COTS/FOSS), under EX-0009 Exploit Code Flaws. The patch action is
+      CM0010 Update Software, backed by scanning and the CWE list.
+
+  - id: code-injection
+    cwes:
+      - {id: CWE-78, name: OS Command Injection}
+      - {id: CWE-94, name: Improper Control of Generation of Code}
+      - {id: CWE-95, name: Eval Injection}
+      - {id: CWE-90, name: LDAP Injection}
+      - {id: CWE-1336, name: Template Engine Special Element Injection}
+      - {id: CWE-470, name: Unsafe Reflection}
+    techniques: [EX-0009, EX-0010, IA-0007.02]
+    countermeasures: [CM0005, CM0010, CM0017]
+    spd5: "4(b)(i); 4(b)(iv)"
+    rationale: >
+      Command and code injection on a ground framework can become malicious
+      code (EX-0010) and, where the process can command the vehicle,
+      IA-0007.02 Malicious Commanding via Valid GS. SPD-5 4(b)(i) is positive
+      control of the command link; 4(b)(iv) is patching the ground system.
+
+  - id: path-traversal
+    cwes:
+      - {id: CWE-22, name: Path Traversal}
+      - {id: CWE-23, name: Relative Path Traversal}
+      - {id: CWE-73, name: External Control of File Name or Path}
+      - {id: CWE-30, name: "Path Traversal: '\\dir\\..\\filename'"}
+    techniques: [EX-0009, IA-0007]
+    countermeasures: [CM0005, CM0010, CM0039]
+    spd5: "4(b)(iv)"
+    rationale: >
+      A path traversal in ground or flight software is a code flaw (EX-0009)
+      that, on the ground system, is an initial-access path (IA-0007).
+      Least privilege (CM0039) limits what a traversed write can reach.
+
+  - id: cross-site-scripting
+    cwes:
+      - {id: CWE-79, name: Cross-site Scripting}
+    techniques: [IA-0007, EX-0009]
+    countermeasures: [CM0005, CM0010, CM0019]
+    spd5: "4(b)(iv)"
+    rationale: >
+      The ground web console is how operators send commands and read
+      telemetry. Script injection there is a ground-system compromise
+      (IA-0007) caused by a code flaw (EX-0009). v0 does not treat XSS as
+      a spacecraft-bus technique.
+
+  - id: missing-authorization
+    cwes:
+      - {id: CWE-862, name: Missing Authorization}
+      - {id: CWE-863, name: Incorrect Authorization}
+      - {id: CWE-284, name: Improper Access Control}
+      - {id: CWE-285, name: Improper Authorization}
+    techniques: [IA-0007, LM-0007]
+    countermeasures: [CM0005, CM0032, CM0035]
+    spd5: "4(b)(iv)"
+    rationale: >
+      A ground API that skips authorization is a way onto the ground system
+      (IA-0007) and, once a credential is held, a traversal path (LM-0007).
+      SPARTA has no technique named for IDOR; v0 does not invent one.
+
+  - id: unnecessary-privileges
+    cwes:
+      - {id: CWE-250, name: Execution with Unnecessary Privileges}
+    techniques: [EX-0009, IA-0007]
+    countermeasures: [CM0005, CM0010, CM0039]
+    spd5: "4(b)(iv)"
+    rationale: >
+      A ground service running with more privilege than the task needs turns
+      a code flaw into control of the ground system. CM0039 is least privilege.
+
+  - id: authentication
+    cwes:
+      - {id: CWE-287, name: Improper Authentication}
+      - {id: CWE-307, name: Improper Restriction of Excessive Authentication Attempts}
+      - {id: CWE-620, name: Unverified Password Change}
+    techniques: [EX-0003, IA-0007, DE-0004]
+    countermeasures: [CM0031, CM0035, CM0055]
+    spd5: "4(b)(i)"
+    rationale: >
+      Weak authentication on the ground system (IA-0007) is how an attacker
+      modifies the authentication process (EX-0003) or masquerades as an
+      operator (DE-0004). SPD-5 4(b)(i) asks for authentication on command,
+      control, and telemetry links that holds for the whole mission.
+
+  - id: reachable-assertion
+    cwes:
+      - {id: CWE-617, name: Reachable Assertion}
+    techniques: [EX-0009, EX-0009.03]
+    countermeasures: [CM0010, CM0011, CM0042]
+    spd5: "4(b)(iv)"
+    rationale: >
+      An assertion an attacker can reach aborts the process. For flight
+      software that is a known code flaw (EX-0009 / EX-0009.03), and the
+      loss of the process is a loss of the link the ground segment depends
+      on. v0 maps it to the code-flaw techniques, not to EX-0013 Flooding.
+
+  - id: resource-exhaustion
+    cwes:
+      - {id: CWE-770, name: Allocation of Resources Without Limits or Throttling}
+    techniques: [EX-0013, EX-0009]
+    countermeasures: [CM0010, CM0032, CM0042]
+    spd5: "4(b)(iv); 4(b)(v)"
+    rationale: >
+      An unbounded buffer or request flood is EX-0013 Flooding when it is
+      aimed at a service, and a code flaw (EX-0009) when the missing limit
+      is the defect. CM0032 is on-board intrusion detection; on the ground
+      segment the same idea is watching the service before it wedges the
+      command path. SPD-5 4(b)(v) is intrusion detection on the ground elements.
+
+  - id: supply-chain
+    cwes:
+      - {id: CWE-1104, name: Use of Unmaintained Third Party Components}
+    techniques: [IA-0001, IA-0001.01]
+    countermeasures: [CM0010, CM0012, CM0013]
+    spd5: "4(b)(vi)"
+    rationale: >
+      The reason this brief starts from an inventory: an unmaintained or
+      vulnerable dependency is IA-0001.01 Software Dependencies and
+      Development Tools. CM0012 is the software bill of materials, CM0010
+      is updating it. SPD-5 4(b)(vi) is supply-chain risk.
+
+  - id: hardcoded-credentials
+    cwes:
+      - {id: CWE-798, name: Use of Hard-coded Credentials}
+    techniques: [PER-0005, IA-0007]
+    countermeasures: [CM0005, CM0030, CM0035]
+    spd5: "4(b)(i)"
+    rationale: >
+      A credential baked into ground or flight software is credentialed
+      persistence (PER-0005) and a standing way back into the ground system.
+
+  - id: cleartext
+    cwes:
+      - {id: CWE-319, name: Cleartext Transmission of Sensitive Information}
+    techniques: [REC-0005, EX-0006]
+    countermeasures: [CM0002, CM0029, CM0031]
+    spd5: "4(b)(i)"
+    rationale: >
+      Command, control, and telemetry in the clear can be eavesdropped
+      (REC-0005) and is the condition EX-0006 Disable/Bypass Encryption
+      leaves behind. SPD-5 4(b)(i) calls for encryption that holds for the
+      mission life.

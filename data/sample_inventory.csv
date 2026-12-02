@@ -1,0 +1,9 @@
+name,version,ecosystem,package,cpe,role,notes
+OpenC3 COSMOS,6.6.0,RubyGems,openc3,,ground-framework,"Published RubyGems release of the open-source COSMOS command and telemetry server (gem 6.6.0, created 2025-07-08). The v6.6.0 Dockerfiles also pin Redis 7.2-alpine, MinIO RELEASE.2025-06-13T11-33-47Z, Traefik v3.3.5, and Alpine 3.21.3."
+Yamcs,5.10.0,Maven,org.yamcs:yamcs-core,,ground-framework,Published Maven artifact org.yamcs:yamcs-core:5.10.0. Yamcs is an open-source mission-control framework used as ground software.
+NASA cFS,v7.0.1,GIT,github.com/nasa/cFS,,flight-software,Core Flight System bundle tag v7.0.1 from github.com/nasa/cFS. Flight software is integrated and tested on the ground. No package ecosystem besides the git repository is asserted here.
+F Prime,v4.1.1,GIT,github.com/nasa/fprime,,flight-software,Git tag v4.1.1 of nasa/fprime. F Prime is a flight-software framework; the ground data system is part of the same project.
+GNU Radio,v3.10.12.0,GIT,github.com/gnuradio/gnuradio,cpe:2.3:a:gnuradio:gnuradio:3.10.12.0:*:*:*:*:*:*:*,ground-station,"Published GNU Radio tag v3.10.12.0. PyPI, Debian, and Ubuntu had no OSV package under the name gnuradio when this sample was written, so the git repository is queried and the NVD CPE is the fallback."
+Redis,7.2.7,GIT,github.com/redis/redis,,datastore,"OpenC3 COSMOS v6.6.0 pins the image redis:7.2-alpine, which is a floating minor tag. This row uses the published 7.2.7 release on that line so the query has an exact version. It does not claim that every 7.2-alpine image is 7.2.7."
+MinIO,RELEASE.2025-06-13T11-33-47Z,GIT,github.com/minio/minio,,object-storage,Exact image tag from openc3-minio/Dockerfile in OpenC3 COSMOS v6.6.0.
+Traefik,3.3.5,Go,github.com/traefik/traefik/v3,,edge-proxy,Exact image tag from openc3-traefik/Dockerfile in OpenC3 COSMOS v6.6.0. The OSV module path for Traefik 3 is github.com/traefik/traefik/v3.

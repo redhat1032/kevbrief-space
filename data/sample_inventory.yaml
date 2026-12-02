@@ -1,0 +1,82 @@
+# Public sample inventory for kevbrief-space.
+# Open-source ground and flight software only. Not an operator's network,
+# and not a complete bill of materials. Versions are published releases.
+schema: kevbrief-space/inventory/v1
+components:
+  - name: OpenC3 COSMOS
+    version: "6.6.0"
+    ecosystem: RubyGems
+    package: openc3
+    role: ground-framework
+    notes: >
+      Published RubyGems release of the open-source COSMOS command and
+      telemetry server (gem 6.6.0, created 2025-07-08). The v6.6.0
+      Dockerfiles also pin Redis 7.2-alpine, MinIO
+      RELEASE.2025-06-13T11-33-47Z, Traefik v3.3.5, and Alpine 3.21.3.
+
+  - name: Yamcs
+    version: "5.10.0"
+    ecosystem: Maven
+    package: org.yamcs:yamcs-core
+    role: ground-framework
+    notes: >
+      Published Maven artifact org.yamcs:yamcs-core:5.10.0. Yamcs is an
+      open-source mission-control framework used as ground software.
+
+  - name: NASA cFS
+    version: "v7.0.1"
+    ecosystem: GIT
+    package: github.com/nasa/cFS
+    role: flight-software
+    notes: >
+      Core Flight System bundle tag v7.0.1 from github.com/nasa/cFS.
+      Flight software is integrated and tested on the ground. No package
+      ecosystem besides the git repository is asserted here.
+
+  - name: F Prime
+    version: "v4.1.1"
+    ecosystem: GIT
+    package: github.com/nasa/fprime
+    role: flight-software
+    notes: >
+      Git tag v4.1.1 of nasa/fprime. F Prime is a flight-software framework;
+      the ground data system is part of the same project.
+
+  - name: GNU Radio
+    version: "v3.10.12.0"
+    ecosystem: GIT
+    package: github.com/gnuradio/gnuradio
+    cpe: "cpe:2.3:a:gnuradio:gnuradio:3.10.12.0:*:*:*:*:*:*:*"
+    role: ground-station
+    notes: >
+      Published GNU Radio tag v3.10.12.0. PyPI, Debian, and Ubuntu had no
+      OSV package under the name gnuradio when this sample was written, so
+      the git repository is queried and the NVD CPE is the fallback.
+
+  - name: Redis
+    version: "7.2.7"
+    ecosystem: GIT
+    package: github.com/redis/redis
+    role: datastore
+    notes: >
+      OpenC3 COSMOS v6.6.0 pins the image redis:7.2-alpine, which is a
+      floating minor tag. This row uses the published 7.2.7 release on
+      that line so the query has an exact version. It does not claim that
+      every 7.2-alpine image is 7.2.7.
+
+  - name: MinIO
+    version: "RELEASE.2025-06-13T11-33-47Z"
+    ecosystem: GIT
+    package: github.com/minio/minio
+    role: object-storage
+    notes: >
+      Exact image tag from openc3-minio/Dockerfile in OpenC3 COSMOS v6.6.0.
+
+  - name: Traefik
+    version: "3.3.5"
+    ecosystem: Go
+    package: github.com/traefik/traefik/v3
+    role: edge-proxy
+    notes: >
+      Exact image tag from openc3-traefik/Dockerfile in OpenC3 COSMOS
+      v6.6.0. The OSV module path for Traefik 3 is github.com/traefik/traefik/v3.

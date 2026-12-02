@@ -4,7 +4,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 from conftest import fixture_bytes
-from kevbrief import enrich, feeds
+from kevbrief import advisories, enrich, feeds
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 
@@ -19,6 +19,21 @@ def test_app_renders_offline(monkeypatch):
     monkeypatch.setattr(enrich, "load_kev", lambda: (kev, None))
     monkeypatch.setattr(enrich, "fetch_epss", lambda c: ({"CVE-2026-88779": {"epss": 0.5, "percentile": 0.9}}, None))
     monkeypatch.setattr(enrich.NvdClient, "lookup", lambda self, c: None)
+
+    def fake_match(_components):
+        return {
+            "advisories": [{
+                "cve": "CVE-2099-1111", "ids": ["GHSA-test-test-test"], "summary": "fixture command injection",
+                "cwes": ["CWE-78"], "sources": ["osv"], "components": ["OpenC3 COSMOS"], "cvss": None,
+            }],
+            "components": [{
+                "name": "OpenC3 COSMOS", "version": "6.6.0", "role": "ground-framework", "status": "matched",
+                "queried": ["osv", "ghsa"], "errors": [], "cve_count": 1, "advisory_count": 1,
+                "ecosystem": "RubyGems", "package": "openc3", "cpe": "", "notes": "",
+            }],
+        }
+
+    monkeypatch.setattr(advisories, "match_inventory", fake_match)
 
     at = AppTest.from_file(APP, default_timeout=60)
     at.run()
@@ -35,3 +50,6 @@ def test_app_renders_offline(monkeypatch):
     assert 'class="kb-site" href="https://douglasweant.com"' in html
     assert "@" not in html.split("</style>", 1)[1]
     assert "<script>" not in html and "onerror" not in html
+    assert "kevbrief-space" in html
+    assert "OpenC3 COSMOS" in html and "CVE-2099-1111" in html
+    assert "EX-0009" in html and "IA-0007.02" in html

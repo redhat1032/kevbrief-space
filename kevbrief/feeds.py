@@ -19,7 +19,7 @@ import requests
 
 from . import __version__
 
-USER_AGENT = f"kevbrief/{__version__} (+https://github.com/redhat1032/kevbrief)"
+USER_AGENT = f"kevbrief-space/{__version__} (+https://github.com/redhat1032/kevbrief-space)"
 FETCH_TIMEOUT = 15  # seconds per feed
 
 FEEDS: Dict[str, str] = {

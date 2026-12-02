@@ -1,11 +1,11 @@
 """
-kevbrief: patch-priority briefing from security news.
+kevbrief-space: a patch-priority brief for small-satellite ground software.
 
-Pulls security news feeds, pulls out the CVEs they mention, checks every one
-against the CISA Known Exploited Vulnerabilities (KEV) catalog and FIRST EPSS,
-and puts the ones to patch first at the top.
+Starts from an inventory of ground-segment software, matches public advisories
+(OSV.dev, GitHub Security Advisories, then NVD CPE), and ranks the matched
+CVEs with CISA KEV and FIRST EPSS. The original news briefing is still below.
 
-Data logic lives in the `kevbrief` package (feeds.py, enrich.py, display.py); this file is layout only.
+Data logic lives in the `kevbrief` package. This file is layout only.
 """
 
 import os
@@ -15,10 +15,11 @@ from typing import Any, Dict, List
 import pandas as pd
 import streamlit as st
 
-from kevbrief import __version__, display, enrich, feeds
+from kevbrief import __version__, advisories, brief, display, enrich, feeds
 from kevbrief.display import esc
+from kevbrief.inventory import SAMPLE_PATH, parse_inventory
 
-SYSTEM_NAME = "kevbrief"
+SYSTEM_NAME = "kevbrief-space"
 SITE_URL = "https://douglasweant.com"
 SITE_LABEL = "douglasweant.com"
 
@@ -60,7 +61,7 @@ a{color:var(--accent);}
 .kb-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
 .kb-brand{display:flex;align-items:center;gap:10px;}
 .kb-logo{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
-  background:linear-gradient(135deg,#22d3ee,#6366f1);color:#05080c;font-weight:700;font-size:.9rem;font-family:var(--mono);}
+  background:linear-gradient(135deg,#22d3ee,#6366f1);color:#05080c;font-weight:700;font-size:.72rem;font-family:var(--mono);}
 .kb-name{font-weight:700;font-size:1.05rem;letter-spacing:-.01em;color:var(--text);}
 .kb-ver{font-family:var(--mono);font-size:.7rem;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:1px 8px;}
 .kb-site{font-size:.8rem;color:var(--muted) !important;text-decoration:none !important;}
@@ -114,6 +115,8 @@ a{color:var(--accent);}
 .kb-c-src{min-width:110px;font-size:.76rem;color:var(--muted) !important;}
 .kb-cve{font-family:var(--mono);font-weight:500;color:var(--accent) !important;text-decoration:none !important;white-space:nowrap;}
 .kb-cve:hover{text-decoration:underline !important;}
+.kb-id{font-family:var(--mono);font-size:.75rem;color:var(--accent);text-decoration:none;margin-right:6px;white-space:nowrap;}
+.kb-id:hover{text-decoration:underline;}
 .kb-muted{color:var(--muted);}
 .kb-chip{display:inline-block;font-size:.68rem;font-weight:600;letter-spacing:.04em;border-radius:6px;padding:2px 7px;border:1px solid transparent;white-space:nowrap;}
 .kb-chip-kev{color:var(--kev);background:var(--kev-soft);border-color:rgba(251,146,60,.35);}
@@ -191,6 +194,14 @@ def get_nvd() -> enrich.NvdClient:
     return enrich.NvdClient(os.environ.get("NVD_API_KEY", ""))
 
 
+@st.cache_data(ttl=3600, show_spinner="Matching inventory advisories…")
+def match_inventory_text(text: str, kind: str):
+    components, errors = parse_inventory(text, kind)
+    result = advisories.match_inventory(components) if components else {"advisories": [], "components": []}
+    result["parse_errors"] = errors
+    return result
+
+
 def fmt_dt(d: Any) -> str:
     return d.strftime("%Y-%m-%d %H:%M UTC") if d else "date unknown"
 
@@ -203,7 +214,7 @@ if "saved" not in st.session_state:
 #   Top bar
 # ─────────────────────────────────────────────
 html_block(
-    f'<div class="kb-topbar"><div class="kb-brand"><div class="kb-logo">kb</div>'
+    f'<div class="kb-topbar"><div class="kb-brand"><div class="kb-logo">ks</div>'
     f'<span class="kb-name">{SYSTEM_NAME}</span><span class="kb-ver">v{esc(__version__)}</span></div>'
     f'<a class="kb-site" href="{SITE_URL}" target="_blank" rel="noopener">{SITE_LABEL}</a></div>'
 )
@@ -221,6 +232,9 @@ with st.sidebar:
     kev_only = st.checkbox("Only articles that mention a KEV CVE", value=False)
     show_saved = st.checkbox("Show saved only (this session)", value=False)
     use_nvd = st.checkbox("Add CVSS from NVD (rate limited)", value=True)
+    st.markdown("### Inventory")
+    st.caption("YAML or CSV of ground-segment software. Leave this empty to use the public sample.")
+    inventory_upload = st.file_uploader("Inventory file", type=["yaml", "yml", "csv"], label_visibility="collapsed")
 
 
 # ─────────────────────────────────────────────
@@ -238,6 +252,38 @@ if use_nvd and all_cves:
     # Spend the NVD budget on the CVEs most likely to matter.
     ordered = sorted(all_cves, key=lambda c: enrich.cve_priority_key(c, kev, epss))
     nvd = nvd_client.lookup_many(ordered)
+
+inventory_label = "public sample"
+inventory_error = ""
+if inventory_upload is not None:
+    inventory_label = inventory_upload.name
+    try:
+        inventory_text = inventory_upload.getvalue().decode("utf-8")
+        inventory_kind = "csv" if inventory_upload.name.lower().endswith(".csv") else "yaml"
+    except UnicodeError:
+        inventory_text, inventory_kind, inventory_error = "", "yaml", "Inventory file is not UTF-8 text."
+else:
+    inventory_text = SAMPLE_PATH.read_text(encoding="utf-8")
+    inventory_kind = "yaml"
+if inventory_text:
+    inventory_match = match_inventory_text(inventory_text, inventory_kind)
+else:
+    inventory_match = {"advisories": [], "components": [], "parse_errors": [inventory_error] if inventory_error else []}
+if inventory_error and inventory_error not in inventory_match.get("parse_errors", []):
+    inventory_match.setdefault("parse_errors", []).append(inventory_error)
+
+inv_cves = [a["cve"] for a in inventory_match.get("advisories") or [] if a.get("cve")]
+missing_epss = tuple(sorted({cve for cve in inv_cves if cve not in epss}))
+if missing_epss:
+    extra_epss, extra_err = get_epss(missing_epss)
+    epss = {**epss, **extra_epss}
+    if extra_err and not epss_err:
+        epss_err = extra_err
+inv_nvd: Dict[str, Dict[str, Any]] = {}
+if use_nvd and inv_cves:
+    ordered_inv = sorted(set(inv_cves), key=lambda c: enrich.cve_priority_key(c, kev, epss))
+    inv_nvd = nvd_client.lookup_many(ordered_inv)
+space = brief.build_brief(inventory_match, kev, epss, {**nvd, **inv_nvd})
 
 items: List[Dict[str, Any]] = list(all_items)
 if time_window != "All":
@@ -279,6 +325,9 @@ with st.sidebar:
     if use_nvd:
         key_note = "API key" if nvd_client.api_key else "no key · 5 / 30 s"
         lines.append(health_line(True, "NVD CVSS", f"{len(nvd)}/{len(all_cves)} · {key_note}"))
+    matched = sum(1 for c in space["components"] if c.get("status") == "matched")
+    lines.append(health_line(not inventory_match.get("parse_errors"), "Inventory",
+                             f"{matched}/{len(space['components'])} matched", inventory_label))
     html_block("".join(lines))
     if use_nvd and nvd_client.rate_limited:
         st.caption("NVD budget used up; remaining CVSS scores fill in on later reloads. KEV and EPSS are unaffected.")
@@ -291,9 +340,10 @@ live = sum(1 for h in health.values() if h["ok"])
 src_dot = "kb-dot" if live == len(health) else ("kb-dot kb-dot-warn" if live else "kb-dot kb-dot-bad")
 kev_dot = "kb-dot" if kev else "kb-dot kb-dot-bad"
 html_block(
-    '<div class="kb-hero"><div><div class="kb-h1">Patch-priority briefing</div>'
-    '<div class="kb-lede">Every CVE mentioned in today\'s security news, checked against CISA\'s Known Exploited Vulnerabilities '
-    'catalog and FIRST EPSS. Patch from the top.</div></div>'
+    '<div class="kb-hero"><div><div class="kb-h1">Ground-segment patch brief</div>'
+    '<div class="kb-lede">kevbrief ranks CVEs that made the news. It cannot know what software a ground segment runs. '
+    'kevbrief-space starts from an inventory, matches public advisories, and ranks those CVEs against CISA KEV and FIRST EPSS. '
+    'A v0 crosswalk points common weakness classes at SPARTA techniques.</div></div>'
     '<div class="kb-hero-meta">'
     f'<span class="kb-tag"><span class="{src_dot}"></span>{live}/{len(health)} sources live</span>'
     f'<span class="kb-tag"><span class="{kev_dot}"></span>KEV {len(kev):,} entries</span>'
@@ -305,6 +355,99 @@ html_block(
 if not kev:
     st.error("Could not download the CISA KEV catalog, so nothing below is KEV-checked. "
              "Check https://www.cisa.gov/known-exploited-vulnerabilities-catalog directly.")
+
+
+# ─────────────────────────────────────────────
+#   Inventory brief (primary)
+# ─────────────────────────────────────────────
+space_rows = space["rows"]
+space_kev = [r for r in space_rows if r["in_kev"]]
+mapped = sum(1 for r in space_rows if (r.get("sparta") or {}).get("techniques"))
+html_block(
+    f'<div class="kb-section"><div class="kb-h2">Inventory</div>'
+    f'<span class="kb-sub">{esc(inventory_label)} · {len(space["components"])} components · '
+    f'SPARTA {esc(space.get("sparta_version") or "")} · crosswalk {esc(space.get("mapping_version") or "v0")}</span></div>'
+)
+for err in inventory_match.get("parse_errors") or []:
+    st.warning(err)
+if not space["components"]:
+    st.info("No inventory loaded. Upload a YAML or CSV file, or restore the public sample.")
+else:
+    html_block(display.component_table(space["components"]))
+html_block(display.stat_cards([
+    {"label": "Components", "value": len(space["components"]),
+     "sub": f"{sum(1 for c in space['components'] if c.get('status') == 'none')} with no advisory"},
+    {"label": "Inventory CVEs", "value": len(space_rows),
+     "sub": f"{len(space['without_cve'])} advisories have no CVE id", "tone": "accent"},
+    {"label": "Inventory in KEV", "value": len(space_kev),
+     "sub": "known exploited, per CISA", "tone": "kev"},
+    {"label": "SPARTA-mapped", "value": mapped,
+     "sub": f"v0 crosswalk · {len(space_rows) - mapped} CVEs unmapped", "tone": "default"},
+]))
+html_block(f'<div class="kb-section"><div class="kb-h2">Patch these first</div><span class="kb-sub">{len(space_rows)} CVEs '
+           f'in {esc(inventory_label)}</span></div>')
+if not space_rows:
+    st.info("No CVE matched this inventory. Components with status “none” were queried and came back empty; "
+            "that is not the same as a clean scan.")
+else:
+    html_block(display.space_patch_table(space_rows, today))
+    html_block(
+        '<div class="kb-legend">'
+        '<span>Ranked by CISA KEV, then EPSS, then CVSS</span>'
+        '<span>SPARTA ids are the v0 CWE crosswalk, not an Aerospace mapping</span>'
+        '<span>CVE ids link to NVD · technique ids link to SPARTA</span></div>'
+    )
+html_block('<div class="kb-note">Public advisories only. OSV.dev and GitHub Security Advisories are queried by package '
+           'and version; NVD CPE is used when those return nothing. A GHSA or OSV id without a CVE alias is listed '
+           'below the table and is not turned into a CVE. SPD-5 citations in the crosswalk are a kevbrief-space reading '
+           'of Space Policy Directive-5 section 4.</div>')
+if space["without_cve"]:
+    html_block(f'<div class="kb-section"><div class="kb-h2">Advisories without a CVE id</div>'
+               f'<span class="kb-sub">{len(space["without_cve"])} · not KEV/EPSS ranked</span></div>')
+    for advisory in space["without_cve"]:
+        html_block(
+            f'<div class="kb-card"><div class="kb-card-meta"><span class="kb-card-src">{esc(", ".join(advisory.get("ids") or []))}</span>'
+            f'<span>{esc(", ".join(advisory.get("components") or []))}</span></div>'
+            f'<div class="kb-card-summary">{esc(advisory.get("summary") or "")}</div></div>'
+        )
+
+space_export = []
+for row in space_rows:
+    sparta = row.get("sparta") or {}
+    space_export.append({
+        "cve": row["cve"],
+        "components": row.get("mentioned_by", ""),
+        "in_kev": row.get("in_kev"),
+        "kev_due_date": row.get("kev_due_date", ""),
+        "epss": row.get("epss"),
+        "cvss": row.get("cvss"),
+        "cwes": ", ".join(row.get("cwes") or []),
+        "sparta_techniques": ", ".join(item["id"] for item in sparta.get("techniques") or []),
+        "sparta_countermeasures": ", ".join(item["id"] for item in sparta.get("countermeasures") or []),
+        "match_sources": ", ".join(row.get("match_sources") or []),
+        "advisory_ids": ", ".join(row.get("advisory_ids") or []),
+        "summary": row.get("summary", ""),
+    })
+space_df = pd.DataFrame(space_export)
+if space_rows or space["components"]:
+    d1, d2, _ = st.columns([1, 1, 4])
+    with d1:
+        st.download_button("Inventory patch CSV",
+                           space_df.to_csv(index=False).encode("utf-8") if not space_df.empty else b"",
+                           file_name="kevbrief_space_patch_priority.csv", mime="text/csv", disabled=space_df.empty)
+    with d2:
+        st.download_button("Inventory brief .md",
+                           "# kevbrief-space\n\n" + brief.render_text(
+                               space, kev_error=kev_err or "", epss_error=epss_err or "",
+                               parse_errors=inventory_match.get("parse_errors") or []),
+                           file_name="kevbrief_space_brief.md", mime="text/markdown")
+
+
+# ─────────────────────────────────────────────
+#   News briefing (original kevbrief)
+# ─────────────────────────────────────────────
+html_block('<div class="kb-section"><div class="kb-h2">News mentions</div>'
+           '<span class="kb-sub">The original kevbrief path: CVEs that showed up in security news, not in your inventory</span></div>')
 
 
 # ─────────────────────────────────────────────
@@ -445,6 +588,7 @@ else:
 #   Footer
 # ─────────────────────────────────────────────
 html_block(
-    f'<div class="kb-footer">{SYSTEM_NAME} {esc(__version__)} · Data: CISA KEV, FIRST EPSS, NVD · '
-    f'News mentions are not an asset scan; CISA KEV is the authority on known exploitation</div>'
+    f'<div class="kb-footer">{SYSTEM_NAME} {esc(__version__)} · Fork of kevbrief · '
+    f'Data: OSV, GitHub Security Advisories, NVD, CISA KEV, FIRST EPSS, SPARTA · '
+    f'The v0 crosswalk is not an Aerospace Corporation mapping</div>'
 )
