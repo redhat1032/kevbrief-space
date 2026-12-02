@@ -1,6 +1,9 @@
+import hashlib
+import json
+
 import requests
 
-from kevbrief.demo import DEMO_DIR, check, load_snapshot, replay
+from kevbrief.demo import DEMO_DIR, check, load_snapshot, parse_kev_download, replay, write_outputs
 
 MD = DEMO_DIR / "kevbrief-space-patch-brief.md"
 HTML = DEMO_DIR / "kevbrief-space-patch-brief.html"
@@ -40,6 +43,47 @@ def test_snapshot_is_dated_public_data_and_does_not_invent_cves():
     lines = text.splitlines()
     assert any(line.startswith("| 3 |") and "CVE-2025-68271" in line for line in lines)
     assert any(line.startswith("| 4 |") and "CVE-2025-49844" in line for line in lines)
+
+
+def test_kev_pin_parses_the_same_bytes_it_hashes():
+    raw = json.dumps({
+        "catalogVersion": "2026.11.30",
+        "dateReleased": "2026-11-30T00:00:00Z",
+        "count": 1,
+        "vulnerabilities": [{
+            "cveID": "CVE-2099-0001", "dateAdded": "2026-01-01", "dueDate": "2026-01-22",
+            "vendorProject": "Acme", "product": "Ground", "vulnerabilityName": "RCE",
+            "knownRansomwareCampaignUse": "Unknown", "requiredAction": "Apply updates",
+        }],
+    }).encode()
+    payload, parsed, digest = parse_kev_download(raw)
+    assert digest == hashlib.sha256(raw).hexdigest()
+    assert payload["catalogVersion"] == "2026.11.30"
+    assert parsed["CVE-2099-0001"]["date_added"] == "2026-01-01"
+    other = raw.replace(b"CVE-2099-0001", b"CVE-2099-0002")
+    assert parse_kev_download(other)[2] != digest
+    assert "CVE-2099-0002" in parse_kev_download(other)[1]
+
+
+def test_a_failed_pdf_is_removed_when_the_html_changed(tmp_path, monkeypatch):
+    html = tmp_path / "kevbrief-space-patch-brief.html"
+    html.write_text("<html>previous</html>", encoding="utf-8")
+    pdf = tmp_path / "kevbrief-space-patch-brief.pdf"
+    pdf.write_bytes(b"%PDF-stale")
+    monkeypatch.setattr("kevbrief.demo._write_pdf", lambda *_args, **_kwargs: False)
+    write_outputs({"markdown": "# brief\n", "html": "<html>current</html>"}, tmp_path, pdf=True)
+    assert not pdf.exists()
+    assert html.read_text(encoding="utf-8") == "<html>current</html>"
+
+
+def test_a_failed_pdf_stays_when_the_html_did_not_change(tmp_path, monkeypatch):
+    html = "<html>same</html>"
+    (tmp_path / "kevbrief-space-patch-brief.html").write_text(html, encoding="utf-8")
+    pdf = tmp_path / "kevbrief-space-patch-brief.pdf"
+    pdf.write_bytes(b"%PDF-still-good")
+    monkeypatch.setattr("kevbrief.demo._write_pdf", lambda *_args, **_kwargs: False)
+    write_outputs({"markdown": "# brief\n", "html": html}, tmp_path, pdf=True)
+    assert pdf.read_bytes().startswith(b"%PDF-")
 
 
 def test_readme_labels_the_folder():

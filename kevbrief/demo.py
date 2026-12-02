@@ -72,12 +72,21 @@ def write_outputs(rendered: Dict[str, Any], directory: Optional[Path] = None, *,
     directory.mkdir(parents=True, exist_ok=True)
     md_path = directory / "kevbrief-space-patch-brief.md"
     html_path = directory / "kevbrief-space-patch-brief.html"
+    previous_html = html_path.read_text(encoding="utf-8") if html_path.is_file() else None
     md_path.write_text(rendered["markdown"], encoding="utf-8")
     html_path.write_text(rendered["html"], encoding="utf-8")
     written = [md_path, html_path]
     if pdf:
         pdf_path = directory / "kevbrief-space-patch-brief.pdf"
-        if _write_pdf(html_path, pdf_path):
+        fresh = _write_pdf(html_path, pdf_path)
+        html_changed = previous_html != rendered["html"]
+        if fresh:
+            written.append(pdf_path)
+        elif pdf_path.is_file() and html_changed:
+            # The HTML moved and this run did not print it. Drop the old PDF
+            # so the folder cannot claim the previous print still matches.
+            pdf_path.unlink()
+        elif pdf_path.is_file():
             written.append(pdf_path)
     return written
 
@@ -114,16 +123,15 @@ def capture(directory: Optional[Path] = None) -> Dict[str, Any]:
     if parse_errors:
         raise SystemExit("sample inventory failed to parse: " + "; ".join(parse_errors))
     match = match_inventory(components)
-    kev, kev_error = enrich.load_kev()
-    if kev_error or not kev:
-        raise SystemExit(f"KEV catalog failed: {kev_error or 'empty'}")
+    # One download. The hash, catalog version, and parsed entries all come from these bytes.
     raw_kev = _download_kev()
+    payload, kev, kev_sha256 = parse_kev_download(raw_kev)
+    if not kev:
+        raise SystemExit("KEV catalog was empty")
     cves = [advisory["cve"] for advisory in match.get("advisories") or [] if advisory.get("cve")]
     epss, epss_error = enrich.fetch_epss(cves)
     if epss_error:
         raise SystemExit(f"EPSS failed: {epss_error}")
-
-    payload = json.loads(raw_kev)
     manifest = {
         "fetched": fetched,
         "generated": generated,
@@ -134,7 +142,7 @@ def capture(directory: Optional[Path] = None) -> Dict[str, Any]:
         "kev_catalog_version": payload.get("catalogVersion"),
         "kev_date_released": payload.get("dateReleased"),
         "kev_count": payload.get("count"),
-        "kev_sha256": hashlib.sha256(raw_kev).hexdigest(),
+        "kev_sha256": kev_sha256,
         "epss_source": enrich.EPSS_URL,
         "advisory_sources": "OSV.dev and the GitHub Advisory Database, version-filtered; NVD CPE only when those returned nothing",
         "cve_count": len(cves),
@@ -160,9 +168,9 @@ def capture(directory: Optional[Path] = None) -> Dict[str, Any]:
         "note": "Parsed fields used by the ranker, for every CVE in the catalog downloaded at fetched.",
         "entries": kev,
     })
-    _write_readme(directory, manifest)
     rendered = replay(directory)
     write_outputs(rendered, directory, pdf=True)
+    _write_readme(directory, manifest, pdf=(directory / "kevbrief-space-patch-brief.pdf").is_file())
     return manifest
 
 
@@ -173,7 +181,15 @@ def _download_kev() -> bytes:
     return response.content
 
 
-def _write_readme(directory: Path, manifest: Dict[str, Any]) -> None:
+def parse_kev_download(raw: bytes) -> Tuple[Dict[str, Any], Dict[str, Any], str]:
+    """Parse and hash one catalog body. The entries are whatever these bytes say."""
+    payload = json.loads(raw)
+    if not isinstance(payload, dict):
+        raise ValueError("KEV catalog was not a JSON object")
+    return payload, enrich.parse_kev(payload), hashlib.sha256(raw).hexdigest()
+
+
+def _write_readme(directory: Path, manifest: Dict[str, Any], *, pdf: bool) -> None:
     text = "\n".join([
         "# Pinned sample run, " + manifest["fetched"][:10],
         "",
@@ -190,7 +206,8 @@ def _write_readme(directory: Path, manifest: Dict[str, Any]) -> None:
         f"- CVEs matched: {manifest.get('cve_count')}",
         f"- Of those, in KEV: {len(manifest.get('kev_intersection') or [])}",
         "",
-        "The Markdown and HTML briefs are the replay. The PDF is a print of the HTML.",
+        "The Markdown and HTML briefs are the replay. "
+        + ("The PDF is a print of that HTML." if pdf else "No PDF was produced for this snapshot."),
         "",
     ])
     (directory / "README.md").write_text(text, encoding="utf-8")
