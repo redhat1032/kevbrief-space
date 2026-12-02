@@ -9,15 +9,17 @@ ground segment runs. News mentions are not an inventory.
 
 kevbrief-space starts from that inventory. You list the ground and flight
 software and the versions, and it matches public advisories to those
-packages. The CVEs that come back are ranked with the same KEV-then-EPSS
-order as kevbrief. A small hand-curated crosswalk, marked v0, points the
+packages. CISA KEV still sorts first. After that, an exposure score can put
+a critical unauthenticated remote code execution on the command path above a
+high-EPSS CVE on an internal component. A small hand-curated crosswalk, marked v0, points the
 weakness class at a technique and a countermeasure in the Aerospace
 Corporation's [SPARTA](https://sparta.aerospace.org) framework, and notes
 which principle in [Space Policy Directive-5](https://www.presidency.ucsb.edu/documents/memorandum-cybersecurity-principles-for-space-systems)
 that class bears on.
 
-This is week 1 of that tool. The original news briefing is still in the page,
-under the inventory. Weeks 2 to 4 are in [ROADMAP.md](ROADMAP.md).
+Week 1 is the inventory and the match. Week 2 adds the exposure flags and a
+two-page patch brief. The original news briefing is still on the page, under
+the inventory. What is left is in [ROADMAP.md](ROADMAP.md).
 
 It is a Streamlit app. No account, database, or API key is required. The
 sample data is public open-source software, not an operator's network.
@@ -36,8 +38,8 @@ sample data is public open-source software, not an operator's network.
    returned nothing. NVD no longer attaches a CPE configuration to many CVEs,
    so a CPE search on its own misses them. KEV and EPSS never depended on
    NVD, and they still do not.
-4. **Ranking is unchanged.** KEV first (known ransomware use, then newest
-   additions), then EPSS, then CVSS when a score came back with the advisory.
+4. **Ranking.** Described under [How the rank works](#how-the-rank-works).
+   The news section under the inventory still uses KEV, then EPSS, then CVSS.
 5. **SPARTA v0.** Techniques and countermeasures are a slim extract of the
    published STIX 2.1 bundle, cached in the repo. The CWE crosswalk is
    hand-curated and checked against that extract: a countermeasure is listed
@@ -48,21 +50,74 @@ sample data is public open-source software, not an operator's network.
 An advisory that has no CVE id is shown as that advisory. It is not given a
 made-up CVE, and it is not ranked with KEV or EPSS.
 
+## What week 2 adds
+
+Two optional inventory fields, both defaulting to false. The operator sets
+them. The tool does not infer them.
+
+- `command_path`: the component can cause a command to be sent to the
+  spacecraft, or can drop one. In the sample that is OpenC3 COSMOS, Yamcs,
+  NASA cFS, and F Prime.
+- `internet_facing`: reachable off the mission network. In the sample that is
+  Traefik, because the COSMOS v6.6.0 compose file puts it on the HTTP edge.
+  Redis, MinIO, and GNU Radio are neither.
+
+The two-page brief is Markdown plus print-ready HTML (page one is the summary
+and the top 10, page two is the reason and the SPARTA mapping). The app has
+download buttons. The CLI is `--report DIR`.
+
+## How the rank works
+
+CISA KEV comes first: known ransomware use, then the newest addition. A KEV
+entry stays above every score below.
+
+Every other CVE is ordered by
+
+```
+score = EPSS × 100 + exposure + severity
+```
+
+Exposure comes only from the flags:
+
+| Flags | Points |
+|---|---|
+| Command path | +40 |
+| Internet-facing | +30 |
+| Both | +50 |
+| Neither | +0 |
+
+Severity is added only when exposure is not zero:
+
+| Signal | Points |
+|---|---|
+| CVSS 9.0 or higher | +25 |
+| Unauthenticated | +20 |
+| Remote code execution or command injection | +15 |
+
+Unauthenticated means the CVSS vector says privileges required none (`PR:N`
+or `Au:N`), or CWE-306, or the advisory summary says unauthenticated,
+pre-authentication, without authentication, or no authentication. The word
+"authenticated" does not count. Remote code execution is CWE-77, 78, 94, 95,
+502, or 917, or those words in the summary.
+
+Each row stores the arithmetic in `rank_reason`. That sentence is the Why
+column in the app and the "Why" line in the brief.
+
 ## Sample inventory
 
 `data/sample_inventory.yaml` (and the same rows in `data/sample_inventory.csv`)
 is public software only:
 
-| Component | Version | Why this row |
-|---|---|---|
-| OpenC3 COSMOS | RubyGems `openc3` 6.6.0 | Published gem (2025-07-08) of the open-source command and telemetry server |
-| Yamcs | Maven `org.yamcs:yamcs-core` 5.10.0 | Published mission-control framework |
-| NASA cFS | git tag `v7.0.1` | Core Flight System bundle, integrated on the ground |
-| F Prime | git tag `v4.1.1` | Flight-software framework and its ground data system |
-| GNU Radio | git tag `v3.10.12.0` | Ground-station signal processing. No PyPI, Debian, or Ubuntu OSV package under this name, so the git repo is queried and the NVD CPE is the fallback |
-| Redis | git tag `7.2.7` | COSMOS v6.6.0 pins `redis:7.2-alpine`, a floating minor tag. 7.2.7 is a published release on that line, not a claim about every 7.2 image |
-| MinIO | `RELEASE.2025-06-13T11-33-47Z` | The image tag in `openc3-minio/Dockerfile` at COSMOS v6.6.0 |
-| Traefik | Go module `github.com/traefik/traefik/v3` 3.3.5 | The image tag in `openc3-traefik/Dockerfile` at COSMOS v6.6.0 |
+| Component | Version | Flags | Why this row |
+|---|---|---|---|
+| OpenC3 COSMOS | RubyGems `openc3` 6.6.0 | command path | Published gem (2025-07-08). The API sends commands. Traefik is the edge, so this row is not marked internet-facing |
+| Yamcs | Maven `org.yamcs:yamcs-core` 5.10.0 | command path | Published mission-control framework |
+| NASA cFS | git tag `v7.0.1` | command path | Flight software and the ground tools that command it |
+| F Prime | git tag `v4.1.1` | command path | Flight software and its ground data system |
+| GNU Radio | git tag `v3.10.12.0` | neither | Ground-station signal processing. This sample does not assert that the radio is the uplink. No PyPI, Debian, or Ubuntu OSV package under this name |
+| Redis | git tag `7.2.7` | neither | Internal datastore. COSMOS v6.6.0 pins `redis:7.2-alpine`; 7.2.7 is one published release on that line |
+| MinIO | `RELEASE.2025-06-13T11-33-47Z` | neither | Internal object store. The image tag in `openc3-minio/Dockerfile` at COSMOS v6.6.0 |
+| Traefik | Go module `github.com/traefik/traefik/v3` 3.3.5 | internet-facing | The HTTP edge in the COSMOS v6.6.0 compose file. Not the command protocol |
 
 ## Sample run (2 December 2026)
 
@@ -90,24 +145,32 @@ catalog downloaded; the intersection was empty. Five GitHub advisories had no
 CVE id (`GHSA-3wqc-mwfx-672p`, `GHSA-46wh-3698-f2cx`, `GHSA-4hjq-9h5c-252j`,
 `GHSA-5423-jcjm-2gpv`, `GHSA-gv8r-9rw9-9697`). They are listed and not ranked.
 
-Because nothing was in KEV, EPSS decided the order. The top of the list:
+Nothing in this set is in KEV, so the exposure score decided the order.
+Under the week 1 rule (EPSS only), OpenC3 `CVE-2025-68271` (CVSS 10.0, EPSS
+0.6%, unauthenticated remote code execution) was 28th, behind Redis
+`CVE-2025-49844` at EPSS 83.2%. With COSMOS marked on the command path, that
+CVE is 3rd. The two above it are the same class of bug on Yamcs, which is
+also on the command path. Redis stays 4th: the use-after-free is real and
+the EPSS is high, and the sample does not flag Redis as exposed, so it gets
+no severity boost.
 
-| Rank | CVE | EPSS | Where | What the advisory says | SPARTA v0 |
-|---|---|---|---|---|---|
-| 1 | CVE-2025-49844 | 83.2% | Redis 7.2.7 | Lua use-after-free, possible remote code execution | EX-0009, EX-0009.03 |
-| 2 | CVE-2025-32023 | 6.5% | Redis 7.2.7 | Out-of-bounds write in HyperLogLog commands | EX-0009, EX-0009.03 |
-| 3 | CVE-2025-46817 | 3.9% | Redis 7.2.7 | Integer overflow in Lua library commands | EX-0009, EX-0009.03 |
-| 4 | CVE-2026-44596 | 1.7% | Yamcs 5.10.0 | No rate limit on the authentication endpoint | EX-0003, IA-0007, DE-0004 |
-| 5 | CVE-2026-55552 | 1.6% | Yamcs 5.10.0 | Unauthenticated directory traversal | EX-0009, IA-0007 |
+| Rank | CVE | Score | EPSS | CVSS | Where | Why this score | SPARTA v0 |
+|---|---|---|---|---|---|---|---|
+| 1 | CVE-2026-46562 | 100.9 | 0.9% | 9.8 | Yamcs | Command path +40, critical +25, unauthenticated (`PR:N`) +20, RCE (CWE-94) +15 | EX-0009, EX-0010, IA-0007.02 |
+| 2 | CVE-2026-55559 | 100.8 | 0.8% | 9.8 | Yamcs | Same shape: command-path critical unauthenticated RCE (CWE-94) | EX-0009, EX-0010, IA-0007.02 |
+| 3 | CVE-2025-68271 | 100.6 | 0.6% | 10.0 | OpenC3 COSMOS | Command path +40, critical +25, unauthenticated (`PR:N`) +20, RCE (CWE-95) +15 | EX-0009, EX-0010, IA-0007.02 |
+| 4 | CVE-2025-49844 | 83.2 | 83.2% | — | Redis | EPSS only. Internal datastore, no exposure flag | EX-0009, EX-0009.03 |
+| 5 | CVE-2026-44632 | 81.2 | 1.2% | 9.1 | Yamcs | Command path, critical, RCE. The CVSS vector is not `PR:N`, so no unauthenticated points | EX-0009, EX-0010, IA-0007.02 |
+| 6 | CVE-2026-46621 | 81.0 | 1.0% | 9.1 | Yamcs | Same as rank 5 | EX-0009, EX-0010, IA-0007.02 |
+| 7 | CVE-2026-77602 | 80.7 | 0.7% | 9.9 | OpenC3 COSMOS | Command path, critical, RCE. Summary says authenticated; vector is `PR:L` | EX-0009, EX-0010, IA-0007.02 |
+| 8 | CVE-2026-55511 | 80.7 | 0.7% | 9.1 | Yamcs | Command path, critical, RCE, not unauthenticated | EX-0009, EX-0010, IA-0007.02 |
+| 9 | CVE-2026-55565 | 80.6 | 0.6% | 9.9 | Yamcs | Command path, critical, RCE, not unauthenticated | EX-0009, EX-0010, IA-0007.02 |
+| 10 | CVE-2026-65600 | 76.3 | 1.3% | 9.1 | Traefik | Internet-facing +30, critical +25, unauthenticated +20. Not classed as RCE | EX-0009, IA-0007 |
 
-CVSS, when the advisory carried a number, does not override a higher EPSS.
-That is the kevbrief order, kept on purpose. Two examples from this run:
-OpenC3 COSMOS `CVE-2025-68271` (unauthenticated remote code execution, CVSS
-10.0, EPSS 0.6%, CWE-95) ranked 28th, and `CVE-2026-77601` (authenticated OS
-command injection via the `pypi_url` setting, CVSS 8.8, CWE-78) ranked 34th.
-Both map to the code-injection row of the crosswalk (EX-0009, EX-0010,
-IA-0007.02). Yamcs has several authenticated remote-code-execution advisories
-in the same band, including `CVE-2026-46562` and `CVE-2026-46621`.
+Ranks 5 through 9 share the code-injection crosswalk because their CWE is
+CWE-94. Rank 10 is path traversal (CWE-22) on the internet-facing proxy, so
+the crosswalk is EX-0009 and IA-0007, without the command-injection countermeasure
+row's IA-0007.02. The full sentence for each rank is in the brief.
 
 F Prime v4.1.1's 12 CVEs are the 2026 flight-software advisories (file
 uplink, hub, sequencer), not the older PyPI `fprime` 3.4.3 command-injection
@@ -169,8 +232,13 @@ The text brief, without the news feeds:
 
 ```bash
 python -m kevbrief.brief data/sample_inventory.yaml
+python -m kevbrief.brief data/sample_inventory.yaml --report ./brief
 python -m kevbrief.brief path/to/inventory.csv --json
 ```
+
+`--report DIR` writes `kevbrief-space-patch-brief.md` and
+`kevbrief-space-patch-brief.html`. The HTML file is what you print: page one
+is the summary and the top 10, page two is the reason and the SPARTA mapping.
 
 ## Tests
 
@@ -192,8 +260,10 @@ runs them on Python 3.11, 3.12, and 3.13.
 | `app.py` | Streamlit UI |
 | `kevbrief/inventory.py` | YAML and CSV inventory |
 | `kevbrief/advisories.py` | OSV, GitHub Security Advisories, NVD CPE fallback |
+| `kevbrief/rank.py` | Exposure score and the sentence that explains it |
+| `kevbrief/report.py` | Two-page Markdown brief and print-ready HTML |
 | `kevbrief/sparta.py` | SPARTA extract and the v0 crosswalk |
-| `kevbrief/brief.py` | Rank matched CVEs and the `python -m kevbrief.brief` command |
+| `kevbrief/brief.py` | Assemble the brief and the CLI, including `--report` |
 | `kevbrief/enrich.py` | KEV, EPSS, paced NVD lookups, patch-priority ordering |
 | `kevbrief/feeds.py` | News feeds |
 | `kevbrief/display.py` | Formatting and the HTML tables |
@@ -204,6 +274,9 @@ runs them on Python 3.11, 3.12, and 3.13.
 
 ## Limitations
 
+- **The exposure flags are declarations.** A component is on the command
+  path, or internet-facing, only because the inventory says so. Leaving both
+  false is the safe default: the row is then ranked on EPSS.
 - **The sample is not a bill of materials.** Redis 7.2.7 is one published
   release on the floating `7.2-alpine` tag COSMOS names. Traefik 3.3.5's
   count includes Go module advisories OSV attaches to

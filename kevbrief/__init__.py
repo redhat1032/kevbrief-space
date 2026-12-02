@@ -1,9 +1,9 @@
 """kevbrief-space: a ground-segment patch brief.
 
-Week 1 of a fork of kevbrief (https://github.com/redhat1032/kevbrief). The
-news briefing is still here. The new path starts from an inventory of
-ground-segment software, matches public advisories, and ranks those CVEs
-with CISA KEV and FIRST EPSS.
+Fork of kevbrief (https://github.com/redhat1032/kevbrief). The news briefing
+is still here. The inventory path matches public advisories and ranks those
+CVEs with CISA KEV first, then an exposure score for command-path and
+internet-facing software.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

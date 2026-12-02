@@ -208,6 +208,18 @@ def patch_table(rows: List[Dict[str, Any]], today: date) -> str:
     return f'<div class="kb-table-wrap"><table class="kb-table">{head}<tbody>{"".join(body)}</tbody></table></div>'
 
 
+def _exposure_label(component: Dict[str, Any]) -> str:
+    command = str(component.get("command_path", "")).lower() == "true"
+    internet = str(component.get("internet_facing", "")).lower() == "true"
+    if command and internet:
+        return "command path, internet-facing"
+    if command:
+        return "command path"
+    if internet:
+        return "internet-facing"
+    return "not flagged"
+
+
 def _id_links(items: Iterable[Dict[str, Any]]) -> str:
     links = []
     for item in items:
@@ -227,7 +239,7 @@ def component_table(components: List[Dict[str, Any]]) -> str:
     """Inventory rows: what was queried, and whether any advisory matched."""
     head = (
         "<thead><tr><th>Component</th><th>Version</th><th>Role</th><th>Status</th>"
-        "<th class=\"kb-num\">CVEs</th><th>Queried</th></tr></thead>"
+        "<th>Exposure</th><th class=\"kb-num\">CVEs</th><th>Queried</th></tr></thead>"
     )
     body = []
     for component in components:
@@ -239,6 +251,7 @@ def component_table(components: List[Dict[str, Any]]) -> str:
             f'<td class="kb-c-vp">{esc(component.get("name", ""))}</td>'
             f'<td class="kb-cve">{esc(component.get("version", ""))}</td>'
             f'<td>{esc(component.get("role") or DASH)}</td>'
+            f"<td>{esc(_exposure_label(component))}</td>"
             f"<td>{status_cell}</td>"
             f'<td class="kb-num">{esc(component.get("cve_count", 0))}</td>'
             f'<td class="kb-c-src">{esc(", ".join(component.get("queried") or []) or DASH)}</td>'
@@ -253,7 +266,8 @@ def space_patch_table(rows: List[Dict[str, Any]], today: date) -> str:
     head = (
         "<thead><tr>"
         '<th class="kb-c-rank">#</th><th>CVE</th><th>In inventory</th><th>KEV</th>'
-        '<th class="kb-num">EPSS</th><th>CWE</th><th>SPARTA</th><th>Countermeasures</th>'
+        '<th class="kb-num">EPSS</th><th class="kb-num">Score</th><th>Why</th>'
+        '<th>CWE</th><th>SPARTA</th><th>Countermeasures</th>'
         "</tr></thead>"
     )
     body = []
@@ -265,6 +279,9 @@ def space_patch_table(rows: List[Dict[str, Any]], today: date) -> str:
         width = 0 if epss is None else max(2, min(100, round(float(epss) * 100)))
         epss_cell = (f'<span class="kb-epss kb-band-{epss_band(epss)}">{esc(fmt_epss(epss))}</span>'
                      + (f'<span class="kb-bar"><span style="width:{width}%"></span></span>' if epss is not None else ""))
+        reason = r.get("rank_reason") or ""
+        score = r.get("score")
+        score_cell = f'{score:.1f}' if isinstance(score, (int, float)) else DASH
         cwes = ", ".join(r.get("cwes") or [])
         cwe_cell = esc(cwes) if cwes else f'<span class="kb-muted">{DASH}</span>'
         sparta = r.get("sparta") or {}
@@ -281,6 +298,8 @@ def space_patch_table(rows: List[Dict[str, Any]], today: date) -> str:
             f'<td class="kb-c-rank">{n}</td><td>{cve_cell}</td>'
             f'<td class="kb-c-vp" title="{esc(title)}">{esc(r.get("mentioned_by") or "")}</td>'
             f"<td>{kev_cell}</td><td class=\"kb-num kb-c-epss\">{epss_cell}</td>"
+            f'<td class="kb-num">{esc(score_cell)}</td>'
+            f'<td class="kb-c-src" title="{esc(reason)}">{esc(reason)}</td>'
             f"<td>{cwe_cell}</td><td>{tech_cell}</td><td>{cm_cell}</td></tr>"
         )
     return f'<div class="kb-table-wrap"><table class="kb-table">{head}<tbody>{"".join(body)}</tbody></table></div>'

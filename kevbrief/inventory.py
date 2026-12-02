@@ -5,8 +5,9 @@ operator runs. It is the input kevbrief never had: news mentions are not a
 bill of materials.
 
 Week 1 records name, version, and a package coordinate (ecosystem + package)
-and/or an NVD CPE. Later weeks can add command-path and exposure flags; unknown
-columns are rejected so a typo is not silently dropped.
+and/or an NVD CPE. Week 2 adds two declared exposure flags, `internet_facing`
+and `command_path`. Both default to false. The tool does not discover them.
+Unknown columns are rejected so a typo is not silently dropped.
 """
 
 from __future__ import annotations
@@ -41,8 +42,12 @@ ECOSYSTEMS = (
     "Pub",
 )
 
-FIELDS = ("name", "version", "ecosystem", "package", "cpe", "role", "notes")
+FIELDS = ("name", "version", "ecosystem", "package", "cpe", "role",
+          "internet_facing", "command_path", "notes")
 REQUIRED = ("name", "version")
+FLAGS = ("internet_facing", "command_path")
+_TRUE = {"true", "yes", "y", "1"}
+_FALSE = {"false", "no", "n", "0", ""}
 
 _GIT_PKG = re.compile(r"^github\.com/[^/\s]+/[^/\s]+$")
 _CPE = re.compile(r"^cpe:2\.3:[aho]:[^:]+:[^:]+:[^:]+(?::[^:]*){7,}$", re.IGNORECASE)
@@ -157,6 +162,12 @@ def _normalize_row(raw: Any, index: int) -> Tuple[Optional[Dict[str, str]], Opti
     cpe = _as_text(raw.get("cpe"))
     role = _as_text(raw.get("role"))
     notes = _as_text(raw.get("notes"))
+    flags = {}
+    for flag in FLAGS:
+        parsed, ferr = _flag_text(raw.get(flag) if flag in raw else False)
+        if ferr:
+            return None, f"{label}: {flag} {ferr}"
+        flags[flag] = parsed
     if ecosystem and ecosystem not in ECOSYSTEMS:
         return None, f"{label}: ecosystem {ecosystem!r} is not one of {', '.join(ECOSYSTEMS)}"
     if package and not ecosystem:
@@ -176,6 +187,8 @@ def _normalize_row(raw: Any, index: int) -> Tuple[Optional[Dict[str, str]], Opti
         "package": package,
         "cpe": cpe,
         "role": role,
+        "internet_facing": flags["internet_facing"],
+        "command_path": flags["command_path"],
         "notes": notes,
     }, None
 
@@ -188,6 +201,22 @@ def _as_text(value: Any) -> str:
     if isinstance(value, float):
         return ""
     return str(value).strip()
+
+
+def _flag_text(value: Any) -> Tuple[str, Optional[str]]:
+    """Missing means false. YAML booleans and CSV yes/no are accepted."""
+    if isinstance(value, bool):
+        return ("true" if value else "false"), None
+    if value is None:
+        return "false", None
+    if isinstance(value, float):
+        return "", "must be true or false, not a number"
+    text = str(value).strip().lower()
+    if text in _TRUE:
+        return "true", None
+    if text in _FALSE:
+        return "false", None
+    return "", "must be true or false"
 
 
 def _version_text(value: Any) -> Tuple[Optional[str], Optional[str]]:
