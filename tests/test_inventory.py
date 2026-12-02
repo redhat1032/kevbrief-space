@@ -1,4 +1,4 @@
-from kevbrief.inventory import SAMPLE_PATH, components_to_csv, parse_inventory
+from kevbrief.inventory import SAMPLE_PATH, components_to_csv, parse_inventory, read_inventory
 
 YAML = """
 schema: kevbrief-space/inventory/v1
@@ -50,6 +50,15 @@ def test_git_package_and_cpe_shape():
     bad_cpe, errors = parse_inventory(
         "components:\n  - {name: Radio, version: '1', cpe: cpe:2.3:a:gnuradio:gnuradio}\n", "yaml")
     assert bad_cpe == [] and "CPE 2.3" in errors[0]
+
+
+def test_a_broken_document_is_an_error_the_page_can_show():
+    components, errors = read_inventory("components: [\n", "yaml")
+    assert components == []
+    assert errors and "YAML" in errors[0]
+    components, errors = read_inventory("name\nonly\n", "csv")
+    assert components == []
+    assert "version" in errors[0]
 
 
 def test_sample_inventory_covers_the_ground_segment_and_matches_its_csv():

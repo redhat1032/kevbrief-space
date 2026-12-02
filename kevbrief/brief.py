@@ -41,7 +41,15 @@ def build_brief(
             continue
         by_cve[cve] = advisory
         items.append({"cves": [cve], "sources": list(advisory.get("components") or [])})
-    rows = enrich.build_patch_table(items, kev, epss, nvd)
+    # GHSA records often carry a numeric CVSS when NVD does not. The ranker
+    # reads CVSS from this dict, so the score has to be there before the sort.
+    scores: Dict[str, Dict[str, Any]] = {cve: dict(info) for cve, info in (nvd or {}).items()}
+    for cve, advisory in by_cve.items():
+        if (scores.get(cve) or {}).get("cvss") is None and advisory.get("cvss") is not None:
+            slot = dict(scores.get(cve) or {})
+            slot["cvss"] = advisory["cvss"]
+            scores[cve] = slot
+    rows = enrich.build_patch_table(items, kev, epss, scores)
     for row in rows:
         advisory = by_cve.get(row["cve"]) or {}
         if row.get("cvss") is None and advisory.get("cvss") is not None:

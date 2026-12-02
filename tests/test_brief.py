@@ -31,3 +31,22 @@ def test_inventory_cves_reuse_kev_epss_order_and_the_v0_crosswalk():
     # The unranked advisory is not promoted into the CVE list.
     assert text.index("CVE-2099-0002") < text.index("CVE-2099-0001")
     assert "CVE-2099-0003" not in text
+
+
+def test_advisory_cvss_breaks_epss_ties_and_nvd_still_wins():
+    mapping, catalog = load_mapping(), load_catalog()
+    match = {"components": [], "advisories": [
+        {"cve": "CVE-2099-0001", "ids": ["GHSA-low"], "summary": "lower score",
+         "cwes": [], "sources": ["ghsa"], "components": ["Yamcs"], "cvss": 4.0},
+        {"cve": "CVE-2099-0002", "ids": ["GHSA-high"], "summary": "higher score",
+         "cwes": [], "sources": ["ghsa"], "components": ["Yamcs"], "cvss": 9.8},
+    ]}
+    tied = {"CVE-2099-0001": {"epss": 0.1, "percentile": 0.5},
+            "CVE-2099-0002": {"epss": 0.1, "percentile": 0.5}}
+    brief = build_brief(match, {}, tied, nvd={}, mapping=mapping, catalog=catalog)
+    assert [row["cve"] for row in brief["rows"]] == ["CVE-2099-0002", "CVE-2099-0001"]
+    assert brief["rows"][0]["cvss"] == 9.8
+    nvd = {"CVE-2099-0001": {"cvss": 9.9, "severity": "CRITICAL"}}
+    brief = build_brief(match, {}, tied, nvd=nvd, mapping=mapping, catalog=catalog)
+    assert [row["cve"] for row in brief["rows"]] == ["CVE-2099-0001", "CVE-2099-0002"]
+    assert brief["rows"][0]["cvss"] == 9.9

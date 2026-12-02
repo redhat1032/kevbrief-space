@@ -86,6 +86,14 @@ def load_inventory(path: str) -> Tuple[List[Dict[str, str]], List[str]]:
     return parse_inventory(text, kind)
 
 
+def read_inventory(text: str, kind: str) -> Tuple[List[Dict[str, str]], List[str]]:
+    """Parse an inventory for the UI. A broken document is an error, not a crash."""
+    try:
+        return parse_inventory(text, kind)
+    except InventoryError as exc:
+        return [], [str(exc)]
+
+
 def components_to_csv(components: Sequence[Dict[str, str]]) -> str:
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=list(FIELDS), lineterminator="\n")

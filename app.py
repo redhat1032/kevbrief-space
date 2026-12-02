@@ -17,7 +17,7 @@ import streamlit as st
 
 from kevbrief import __version__, advisories, brief, display, enrich, feeds
 from kevbrief.display import esc
-from kevbrief.inventory import SAMPLE_PATH, parse_inventory
+from kevbrief.inventory import SAMPLE_PATH, read_inventory
 
 SYSTEM_NAME = "kevbrief-space"
 SITE_URL = "https://douglasweant.com"
@@ -196,7 +196,7 @@ def get_nvd() -> enrich.NvdClient:
 
 @st.cache_data(ttl=3600, show_spinner="Matching inventory advisories…")
 def match_inventory_text(text: str, kind: str):
-    components, errors = parse_inventory(text, kind)
+    components, errors = read_inventory(text, kind)
     result = advisories.match_inventory(components) if components else {"advisories": [], "components": []}
     result["parse_errors"] = errors
     return result
