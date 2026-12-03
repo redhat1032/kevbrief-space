@@ -42,6 +42,7 @@ from .enrich import _neg_date
 
 COMMAND_PATH_POINTS = 40
 INTERNET_FACING_POINTS = 30
+# One exposed component, not two risks: both flags are +50, not 40+30.
 BOTH_EXPOSURE_POINTS = 50
 CRITICAL_POINTS = 25
 UNAUTHENTICATED_POINTS = 20
