@@ -86,6 +86,11 @@ Exposure comes only from the flags:
 | Both | +50 |
 | Neither | +0 |
 
+These are not stacked. Command path and internet-facing are two flags on one
+component, and an internet-facing command path is one exposed box, not two
+separate risks, so the boost is +50 rather than +70. That is still more than
+either flag alone.
+
 Severity is added only when exposure is not zero:
 
 | Signal | Points |
